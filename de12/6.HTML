@@ -1,0 +1,2507 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>tabi note — 日本の旅先を見つけよう</title>
+  <style>
+    :root {
+      font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      color: #242b26;
+      background: #f6f5f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --green: #2f684d;
+      --deep: #244c3a;
+      --paper: #f6f5f0;
+      --muted: #788078;
+      --line: #e6e5de;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .site-header {
+      height: 74px;
+      padding: 0 max(5vw, calc((100vw - 1200px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fbfaf7;
+      border-bottom: 1px solid #eae9e2;
+    }
+    .brand { color: var(--deep); text-decoration: none; font-family: Georgia, serif; font-size: 25px; font-weight: 700; letter-spacing: -.06em; }
+    .brand span { color: #a7b693; }
+    .header-right { display: flex; align-items: center; gap: 29px; }
+    .nav-link { color: #58625a; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .saved-toggle { padding: 9px 14px; border: 1px solid #dfe3da; border-radius: 999px; background: transparent; color: #3d5646; font-size: 12px; font-weight: 700; transition: .2s ease; }
+    .saved-toggle:hover, .saved-toggle.active { background: #e9efe7; border-color: #cbd9c8; }
+    .saved-count { margin-left: 4px; color: var(--green); }
+
+    .hero {
+      min-height: 470px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      color: white;
+      background:
+        radial-gradient(ellipse at 82% 25%, #b9a87588 0, transparent 38%),
+        linear-gradient(115deg, #203f32, #52715b 58%, #879478);
+    }
+    .hero-inner { width: min(1120px, 90%); margin: 0 auto; padding: 52px 0 56px; }
+    .hero-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: #d6e2d2; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .hero-kicker::before { content: ""; width: 27px; height: 1px; background: #c5d5c1; }
+    h1 { margin: 0; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: clamp(36px, 5.2vw, 60px); font-weight: 500; line-height: 1.4; letter-spacing: .04em; }
+    .hero-copy { margin: 14px 0 31px; color: #e0e5dc; font-size: 14px; letter-spacing: .04em; }
+    .search-panel { width: min(930px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; align-items: end; padding: 10px; border: 1px solid #ffffff50; border-radius: 13px; background: #fbfaf7f2; box-shadow: 0 12px 35px #0e201b2b; color: #26342b; }
+    .search-field { min-width: 0; padding: 7px 12px 8px; }
+    .search-field + .search-field { border-left: 0; }
+    .search-field label { display: block; margin-bottom: 5px; color: #788078; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .search-field select { width: 100%; padding: 0 20px 0 0; border: 0; outline: 0; appearance: none; background: transparent; color: #29362d; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .search-field select:focus-visible { outline: 2px solid #6f9c77; outline-offset: 3px; border-radius: 2px; }
+    .select-wrap { position: relative; }
+    .select-wrap::after { content: "⌄"; position: absolute; right: 2px; top: -4px; color: #718071; pointer-events: none; }
+    .search-button { grid-column: 1 / -1; height: 44px; padding: 0 22px; border: 0; border-radius: 9px; background: var(--green); color: white; font-size: 12px; font-weight: 700; letter-spacing: .04em; transition: background .2s, transform .2s; }
+    .search-button:hover { background: var(--deep); transform: translateY(-1px); }
+    .search-hint { grid-column: 1 / -1; margin: 0 8px 3px; color: #7d867b; font-size: 10px; line-height: 1.6; }
+
+    .main-content { width: min(1120px, 90%); margin: 0 auto; }
+    .mood-section { padding: 41px 0 34px; border-bottom: 1px solid var(--line); }
+    .section-overline { margin: 0 0 7px; color: #879084; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+    .section-title { margin: 0; color: #29352d; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 25px; font-weight: 500; letter-spacing: .04em; }
+    .mood-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+    .mood-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px; border: 1px solid #e4e5dc; border-radius: 999px; background: #fbfaf7; color: #59645a; font-size: 12px; font-weight: 600; transition: .2s ease; }
+    .mood-chip:hover, .mood-chip.active { border-color: #b7c8b3; background: #e9efe7; color: #315940; }
+    .mood-icon { font-size: 15px; line-height: 1; }
+
+    .recommendations { padding: 39px 0 75px; }
+    .recommendation-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    .recommendation-heading .section-title { font-size: 28px; }
+    .result-count { margin: 0 0 3px; color: #879084; font-size: 12px; }
+    .match-summary { margin: 0 0 12px; color: #758174; font-size: 11px; }
+    .saved-notice { min-height: 18px; margin: -7px 0 10px; color: #587456; font-size: 11px; }
+    .match-badge { display: inline-block; margin: 0 0 8px; padding: 5px 8px; border-radius: 999px; background: #e9efe7; color: #3c6348; font-size: 10px; font-weight: 700; }
+    .cost-disclaimer { margin: -5px 0 19px; color: #838b80; font-size: 11px; line-height: 1.7; }
+    .destination-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .card { min-width: 0; overflow: hidden; border: 1px solid #e9e8e1; border-radius: 13px; background: #fffefa; box-shadow: 0 5px 16px #2b38240a; transition: transform .24s ease, box-shadow .24s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 13px 28px #2b382418; }
+    .card-image { height: 205px; position: relative; overflow: hidden; background: #d8dfd3; }
+    .card-image img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .5s ease; }
+    .card-image img[hidden], .dialog-image[hidden] { display: none; }
+    .card-image-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; color: #647064; font-size: 11px; text-align: center; }
+    .card-image-status[hidden] { display: none; }
+    .card-photo-credit { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 7px; overflow: hidden; border-radius: 4px; background: #fbfaf2e8; color: #526252; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .card-photo-credit[hidden] { display: none; }
+    .card:hover .card-image img { transform: scale(1.045); }
+    .area-badge { position: absolute; left: 14px; top: 14px; padding: 6px 10px; border: 1px solid #ffffff75; border-radius: 999px; background: #f9faf2e8; color: #385340; font-size: 10px; font-weight: 800; letter-spacing: .06em; backdrop-filter: blur(7px); }
+    .favorite { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #ffffff90; border-radius: 50%; background: #fbfaf2e8; color: #667167; font-size: 19px; transition: .2s ease; }
+    .favorite:hover { transform: scale(1.08); color: #b35e55; }
+    .favorite.saved { color: #c65e53; }
+    .card-body { padding: 17px 18px 18px; }
+    .card-location { margin: 0 0 6px; color: #8a9286; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+    .card-title { margin: 0; color: #28382e; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 22px; font-weight: 600; line-height: 1.45; }
+    .card-description { min-height: 44px; margin: 8px 0 13px; color: #707970; font-size: 12px; line-height: 1.8; }
+    .budget-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 13px; padding: 9px 10px; border-radius: 7px; background: #f3f5ef; }
+    .budget-label { color: #778174; font-size: 10px; }
+    .budget-value { color: #315940; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
+    .tag { padding: 5px 8px; border-radius: 4px; background: #f0f2ec; color: #647064; font-size: 10px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid #eeede7; }
+    .season { color: #899087; font-size: 10px; }
+    .detail-button { padding: 5px 0 5px 10px; border: 0; background: transparent; color: #426b4c; font-size: 11px; font-weight: 800; }
+    .detail-button:hover { color: #1f492f; }
+    .empty-state { grid-column: 1 / -1; padding: 56px 20px; border: 1px dashed #d6dbd0; border-radius: 13px; color: #7a8579; text-align: center; line-height: 1.8; }
+    .empty-state strong { display: block; margin-bottom: 4px; color: #3e5845; font-size: 16px; }
+
+    dialog { width: min(650px, calc(100% - 32px)); max-height: 88vh; padding: 0; overflow-y: auto; border: 0; border-radius: 15px; background: #fffefa; color: #28352c; box-shadow: 0 24px 80px #10201855; }
+    dialog::backdrop { background: #15231bb8; backdrop-filter: blur(3px); }
+    .dialog-image { width: 100%; height: clamp(220px, 36vw, 300px); display: block; object-fit: cover; object-position: center; }
+    .dialog-content { padding: 21px 24px 24px; }
+    .dialog-photo-status { height: clamp(220px, 36vw, 300px); display: grid; place-items: center; padding: 12px; color: #647064; font-size: 11px; text-align: center; }
+    .dialog-photo-status[hidden] { display: none; }
+    .dialog-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fffefaed; color: #35453a; font-size: 20px; }
+    .dialog-title { margin: 0; color: #28382e; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 27px; }
+    .dialog-text { margin: 10px 0 15px; color: #69736a; font-size: 13px; line-height: 1.9; }
+    .dialog-budget { margin: 0 0 13px; color: #315940; font-size: 14px; font-weight: 800; }
+    .detail-sections { display: grid; gap: 10px; margin: 18px 0; }
+    .detail-section { padding: 14px 16px; border: 1px solid #e8ebe3; border-radius: 9px; background: #f8f8f4; }
+    .detail-section h3 { margin: 0 0 8px; color: #405b46; font-size: 12px; }
+    .detail-section p { margin: 0; color: #677168; font-size: 12px; line-height: 1.8; }
+    .budget-breakdown { display: grid; grid-template-columns: 1fr auto; gap: 7px 14px; align-items: center; }
+    .budget-breakdown span { color: #69736a; font-size: 11px; }
+    .budget-breakdown strong { color: #385b42; font-size: 11px; text-align: right; }
+    .cost-editor { display: grid; gap: 9px; }
+    .cost-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 10px; align-items: center; color: #69736a; font-size: 11px; }
+    .cost-input-wrap { display: flex; align-items: center; gap: 5px; }
+    .cost-input { width: 100%; padding: 7px 8px; border: 1px solid #dfe4da; border-radius: 6px; background: #fffefa; color: #315940; font: inherit; text-align: right; }
+    .cost-input:focus-visible, .planner-form select:focus-visible, .planner-form input:focus-visible { outline: 2px solid #7da182; outline-offset: 1px; }
+    .cost-total { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #e4e7df; color: #315940; font-size: 13px; }
+    .cost-note { margin: 9px 0 0; color: #879087; font-size: 10px; line-height: 1.7; }
+    .spot-time { display: inline-block; margin-top: 5px; color: #587456; font-size: 10px; font-weight: 700; }
+    .trip-info-list { display: grid; gap: 7px; margin: 0; padding-left: 18px; color: #677168; font-size: 11px; line-height: 1.7; }
+    .guide-filters { display: flex; gap: 7px; margin: 0 0 12px; padding: 2px 0 7px; overflow-x: auto; }
+    .guide-filter { flex: 0 0 auto; padding: 7px 10px; border: 1px solid #e1e6de; border-radius: 999px; background: #fffefa; color: #647064; font-size: 10px; }
+    .guide-filter.active { border-color: #b7c8b3; background: #e9efe7; color: #315940; font-weight: 700; }
+    .guide-card { min-width: 0; overflow: hidden; border: 1px solid #e8ebe3; border-radius: 8px; background: #fffefa; }
+    .guide-photo-wrap { position: relative; height: 145px; background: #e8ebe3; }
+    .guide-photo-wrap.photo-placeholder { display: grid; place-items: center; }
+    .guide-photo { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .guide-photo[hidden], .guide-photo-status[hidden] { display: none; }
+    .guide-photo-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; color: #647064; font-size: 10px; text-align: center; }
+    .guide-card-copy { padding: 10px 11px 11px; }
+    .guide-card-copy h4 { margin: 0 0 6px; color: #3c5141; font-size: 12px; line-height: 1.5; }
+    .guide-card-copy p { margin: 0 0 7px; color: #677168; font-size: 10px; line-height: 1.7; }
+    .guide-card-meta { display: grid; gap: 4px; color: #788078; font-size: 9px; line-height: 1.5; }
+    .guide-links { display: flex; gap: 9px; margin-top: 7px; font-size: 9px; }
+    .guide-links a { color: #587456; }
+    .guide-source-note { margin: 10px 0 0; color: #879087; font-size: 9px; line-height: 1.6; }
+    .model-days-label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: #69736a; font-size: 11px; }
+    .model-days-label select { padding: 6px 8px; border: 1px solid #dfe4da; border-radius: 6px; background: #fffefa; color: #35453a; font: inherit; }
+    .day-meals { margin: 0 0 4px; padding: 8px 10px; border-radius: 6px; background: #f0f3ed; color: #657365; font-size: 10px; line-height: 1.7; }
+    .day-meals a { color: #315940; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .itinerary-editor { display: grid; gap: 14px; }
+    .itinerary-day-group { display: grid; gap: 8px; }
+    .itinerary-day-title { margin: 0; color: #405b46; font-size: 12px; }
+    .itinerary-stop { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 10px; border: 1px solid #e5e9e1; border-radius: 8px; background: #fffefa; }
+    .stop-time { padding-top: 2px; color: #315940; font-size: 11px; font-weight: 800; }
+    .stop-main { min-width: 0; }
+    .stop-name { display: block; margin-bottom: 4px; color: #3c5141; font-size: 11px; font-weight: 700; line-height: 1.5; }
+    .stop-activity { margin: 0 0 6px; color: #788078; font-size: 10px; line-height: 1.6; }
+    .stop-settings { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #788078; font-size: 10px; }
+    .stop-settings label { display: flex; align-items: center; gap: 4px; }
+    .stop-number { width: 64px; padding: 4px 5px; border: 1px solid #e0e5dc; border-radius: 5px; color: #405b46; font: inherit; }
+    .stop-actions { display: flex; gap: 3px; }
+    .icon-button { min-width: 28px; min-height: 28px; border: 1px solid #e1e6de; border-radius: 6px; background: #f8f8f4; color: #49624d; font-size: 12px; }
+    .icon-button:disabled { cursor: not-allowed; opacity: .4; }
+    .planner-form { display: grid; grid-template-columns: 1fr 1.5fr 1fr 1fr auto; gap: 7px; align-items: end; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e4e7df; }
+    .planner-form label { display: grid; gap: 4px; color: #788078; font-size: 10px; }
+    .planner-form select, .planner-form input { width: 100%; min-width: 0; padding: 7px 6px; border: 1px solid #dfe4da; border-radius: 6px; background: #fffefa; color: #35453a; font: inherit; }
+    .planner-add { min-height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: #e8eee5; color: #315940; font-size: 11px; font-weight: 700; }
+    .planner-notice { min-height: 18px; margin: 7px 0 0 !important; color: #587456 !important; font-size: 10px !important; }
+    .photo-placeholder { background-image: linear-gradient(135deg, #e9ede5, #f8f8f4); }
+    .attraction-card.photo-placeholder .image-status { background: linear-gradient(135deg, #e9ede5, #f8f8f4); }
+    .detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .attraction-card { overflow: hidden; border: 1px solid #e8ebe3; border-radius: 8px; background: #fffefa; }
+    .attraction-image { width: 100%; height: 145px; display: block; object-fit: cover; background: #e8ebe3; }
+    .image-status { min-height: 48px; display: grid; place-items: center; padding: 8px; color: #879087; font-size: 10px; text-align: center; }
+    .attraction-image[hidden], .image-status[hidden], .spot-credit[hidden] { display: none; }
+    .attraction-copy { padding: 10px 11px 11px; }
+    .detail-list strong { display: block; margin-bottom: 4px; color: #3c5141; font-size: 12px; }
+    .attraction-copy p { margin: 0; color: #677168; font-size: 11px; line-height: 1.7; }
+    .spot-credit { display: inline-block; margin-top: 7px; color: #647064; font-size: 9px; }
+    .itinerary-day { padding-left: 11px; border-left: 2px solid #cbd9c7; }
+    .itinerary-day + .itinerary-day { margin-top: 11px !important; }
+    .itinerary-day strong { display: block; margin-bottom: 3px; color: #42644a; font-size: 11px; }
+    .dialog-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dialog-meta span { padding: 7px 10px; border-radius: 5px; background: #eef1e9; color: #566a58; font-size: 11px; }
+    .dialog-disclaimer { margin: 12px 0 0; color: #879087; font-size: 10px; line-height: 1.7; }
+    .site-footer { padding: 23px 5%; border-top: 1px solid #e9e8e1; color: #899087; text-align: center; font-size: 10px; letter-spacing: .04em; }
+
+    @media (max-width: 850px) {
+      .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-image { height: 190px; }
+    }
+    @media (max-width: 600px) {
+      .site-header { height: 62px; padding: 0 5%; }
+      .brand { font-size: 23px; }
+      .header-right { gap: 12px; }
+      .nav-link { display: none; }
+      .saved-toggle { padding: 8px 11px; font-size: 11px; }
+      .hero { min-height: 490px; background-position: 58% center; }
+      .hero-inner { width: 90%; padding: 44px 0; }
+      h1 { font-size: clamp(33px, 9vw, 45px); }
+      .hero-copy { max-width: 320px; font-size: 12px; line-height: 1.8; }
+      .search-panel { grid-template-columns: 1fr 1fr; gap: 2px; padding: 8px; }
+      .search-field { padding: 9px 10px; }
+      .search-button { grid-column: 1 / -1; width: 100%; margin-top: 4px; }
+      .search-hint { grid-column: 1 / -1; }
+      .main-content { width: 90%; }
+      .mood-section { padding: 32px 0 28px; }
+      .section-title { font-size: 22px; }
+      .mood-row { gap: 8px; }
+      .mood-chip { padding: 9px 11px; font-size: 11px; }
+      .recommendations { padding-top: 31px; }
+      .recommendation-heading { align-items: start; flex-direction: column; gap: 6px; }
+      .recommendation-heading .section-title { font-size: 25px; }
+      .destination-grid { gap: 13px; }
+      .card-image { height: 140px; }
+      .card-body { padding: 13px 12px 14px; }
+      .card-title { font-size: 19px; }
+      .card-description { min-height: 62px; font-size: 11px; }
+      .budget-line { margin-bottom: 10px; padding: 8px; }
+      .budget-value { font-size: 11px; }
+      .area-badge { left: 8px; top: 8px; padding: 5px 7px; font-size: 9px; }
+      .favorite { top: 7px; right: 7px; width: 31px; height: 31px; font-size: 17px; }
+      .season { max-width: 72px; line-height: 1.5; }
+      .site-footer { padding: 20px 5%; }
+      .planner-form { grid-template-columns: 1fr 1fr; }
+      .planner-add { grid-column: 1 / -1; }
+      .itinerary-stop { grid-template-columns: 52px minmax(0, 1fr); }
+      .stop-actions { grid-column: 2; justify-content: flex-end; }
+      .cost-row { grid-template-columns: minmax(0, 1fr) 120px; }
+      .guide-filters { margin-right: -6px; }
+    }
+    @media (max-width: 380px) {
+      .destination-grid { grid-template-columns: 1fr; }
+      .card-image { height: 190px; }
+      .card-description { min-height: auto; }
+      .detail-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="tabi note ホーム">tabi<span>.</span>note</a>
+    <nav class="header-right" aria-label="メインナビゲーション">
+      <a class="nav-link" href="#mood">旅の気分から探す</a>
+      <button class="saved-toggle" id="savedToggle" type="button" aria-pressed="false">♡ 保存した旅 <span class="saved-count" id="savedCount">0</span></button>
+    </nav>
+  </header>
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-inner">
+      <p class="hero-kicker">Find your next journey</p>
+      <h1 id="heroTitle">次の旅は、<br>まだ知らない日本へ。</h1>
+      <p class="hero-copy">いまの気分にぴったりの景色を、ここから見つけよう。</p>
+      <form class="search-panel" id="searchForm">
+        <div class="search-field">
+          <label for="areaSelect">エリア</label>
+          <div class="select-wrap">
+            <select id="areaSelect" aria-label="エリアを選択">
+              <option value="all">全国から探す</option>
+              <option value="北海道">北海道</option>
+              <option value="東北">東北</option>
+              <option value="関東">関東</option>
+              <option value="中部">中部</option>
+              <option value="関西">関西</option>
+              <option value="中国・四国">中国・四国</option>
+              <option value="九州・沖縄">九州・沖縄</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="moodSelect">旅の気分</label>
+          <div class="select-wrap">
+            <select id="moodSelect" aria-label="旅の気分を選択">
+              <option value="all">気分を選ぶ</option>
+              <option value="nature">自然に癒やされたい</option>
+              <option value="food">おいしいものを楽しみたい</option>
+              <option value="culture">街や文化にふれたい</option>
+              <option value="relax">のんびり過ごしたい</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="budgetSelect">予算（1人）</label>
+          <div class="select-wrap">
+            <select id="budgetSelect" aria-label="予算の目安">
+              <option value="all">指定しない</option>
+              <option value="50000">5万円以内</option>
+              <option value="80000">8万円以内</option>
+              <option value="100000">10万円以内</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="daysSelect">旅行日数</label>
+          <div class="select-wrap">
+            <select id="daysSelect" aria-label="旅行日数">
+              <option value="all">指定しない</option>
+              <option value="1">日帰り</option>
+              <option value="2">1泊2日</option>
+              <option value="3">2泊3日</option>
+              <option value="4">3泊4日</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="transportSelect">移動手段</label>
+          <div class="select-wrap">
+            <select id="transportSelect" aria-label="移動手段">
+              <option value="all">指定しない</option>
+              <option value="train">鉄道</option>
+              <option value="plane">飛行機</option>
+              <option value="car">車・レンタカー</option>
+              <option value="ferry">船・フェリー</option>
+              <option value="bus">バス</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="companionSelect">旅行相手</label>
+          <div class="select-wrap">
+            <select id="companionSelect" aria-label="旅行相手">
+              <option value="all">指定しない</option>
+              <option value="solo">ひとり</option>
+              <option value="partner">パートナー</option>
+              <option value="friends">友人</option>
+              <option value="family">家族・子ども</option>
+            </select>
+          </div>
+        </div>
+        <button class="search-button" type="submit">旅先を見つける　→</button>
+        <p class="search-hint">予算・日数・移動手段・旅行相手は、条件に合う旅先を上位に表示します。目安の条件で候補を除外しません。</p>
+      </form>
+    </div>
+  </section>
+
+  <main class="main-content">
+    <section class="mood-section" id="mood">
+      <p class="section-overline">CHOOSE YOUR MOOD</p>
+      <h2 class="section-title">どんな旅に出かけたい？</h2>
+      <div class="mood-row" role="group" aria-label="旅の気分で絞り込む">
+        <button class="mood-chip active" type="button" data-mood="all" aria-pressed="true"><span class="mood-icon">✳</span> すべて</button>
+        <button class="mood-chip" type="button" data-mood="nature" aria-pressed="false"><span class="mood-icon">🌿</span> 自然に癒やされる</button>
+        <button class="mood-chip" type="button" data-mood="food" aria-pressed="false"><span class="mood-icon">🍵</span> おいしいもの</button>
+        <button class="mood-chip" type="button" data-mood="culture" aria-pressed="false"><span class="mood-icon">🏯</span> 街と文化</button>
+        <button class="mood-chip" type="button" data-mood="relax" aria-pressed="false"><span class="mood-icon">♨</span> のんびり温泉</button>
+      </div>
+    </section>
+
+    <section class="recommendations" id="destinations">
+      <div class="recommendation-heading">
+        <div>
+          <p class="section-overline">A LITTLE INSPIRATION</p>
+          <h2 class="section-title" id="resultsTitle">今、行きたい旅先</h2>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+      </div>
+      <p class="cost-disclaimer">費用は東京発・大人1名・1泊2日（交通、宿泊、食事、現地交通）の概算です。時期や予約条件で変動し、施設入場料などは別途かかります。</p>
+      <p class="match-summary" id="matchSummary"></p>
+      <p class="saved-notice" id="savedNotice" aria-live="polite"></p>
+      <div class="destination-grid" id="destinationGrid"></div>
+    </section>
+  </main>
+  <footer class="site-footer">tabi.note　—　いつもの毎日に、小さな旅のきっかけを。</footer>
+
+  <dialog id="detailDialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="dialogClose" type="button" aria-label="閉じる">×</button>
+    <div class="dialog-photo-status photo-placeholder" id="dialogPhotoStatus" aria-live="polite">写真準備中</div>
+    <img class="dialog-image" id="dialogImage" alt="">
+    <div class="dialog-content">
+      <p class="card-location" id="dialogLocation"></p>
+      <h2 class="dialog-title" id="dialogTitle"></h2>
+      <p class="dialog-text" id="dialogText"></p>
+      <p class="dialog-budget" id="dialogBudget"></p>
+      <div class="detail-sections">
+        <section class="detail-section"><h3>東京からのアクセス目安</h3><p id="dialogAccess"></p></section>
+        <section class="detail-section">
+          <h3>旅行費用の計画目安（1名）</h3>
+          <div class="cost-editor" id="dialogBreakdown"></div>
+          <p class="cost-note">1泊2日を基準にした概算です。交通・宿泊・食事は既存の価格帯の中央値を使い、内訳に施設費を含む場合は概算で配分しています。観光費用は計画用の枠です。確定料金ではありません。予約時期や人数でも変わるため、数値は編集できます。</p>
+        </section>
+        <section class="detail-section"><h3>宿泊するなら</h3><p id="dialogStay"></p></section>
+        <section class="detail-section">
+          <h3>旅先ガイド</h3>
+          <div class="guide-filters" role="group" aria-label="旅先情報のジャンル">
+            <button type="button" class="guide-filter active" data-guide-filter="all" aria-pressed="true">すべて</button>
+            <button type="button" class="guide-filter" data-guide-filter="attraction" aria-pressed="false">観光スポット</button>
+            <button type="button" class="guide-filter" data-guide-filter="food" aria-pressed="false">グルメ</button>
+            <button type="button" class="guide-filter" data-guide-filter="cafe" aria-pressed="false">カフェ</button>
+            <button type="button" class="guide-filter" data-guide-filter="experience" aria-pressed="false">体験</button>
+            <button type="button" class="guide-filter" data-guide-filter="photo" aria-pressed="false">写真スポット</button>
+          </div>
+          <div class="detail-list" id="guideList" aria-live="polite"></div>
+          <p class="dialog-disclaimer" id="guideSource">写真の出典は各画像のリンク先をご確認ください。店舗の営業・料金は訪問前に公式情報をご確認ください。</p>
+        </section>
+        <section class="detail-section">
+          <h3>モデルコース（時間・滞在・移動は目安）</h3>
+          <label class="model-days-label">旅行日数
+            <select id="modelDaysSelect" aria-label="モデルコースの日数">
+              <option value="1">日帰り</option><option value="2">1泊2日</option>
+              <option value="3">2泊3日</option><option value="4">3泊4日</option>
+            </select>
+          </label>
+          <div class="itinerary-editor" id="dialogItinerary"></div>
+          <form class="planner-form" id="itineraryForm">
+            <label>日程<select id="planDay"></select></label>
+            <label>立ち寄り先<select id="planSpot"></select></label>
+            <label>滞在（分）<input id="planStay" type="number" min="10" max="480" step="10" value="60" required></label>
+            <label>次への移動（分）<input id="planTravel" type="number" min="0" max="360" step="5" value="20" required></label>
+            <button class="planner-add" type="submit">＋ 追加</button>
+          </form>
+          <p class="planner-notice" id="plannerNotice" aria-live="polite"></p>
+        </section>
+        <section class="detail-section"><h3>雨の日の過ごし方</h3><p id="dialogRainyPlan"></p></section>
+      </div>
+      <div class="dialog-meta" id="dialogMeta"></div>
+      <p class="dialog-disclaimer">費用は目安です。実際の料金、営業日、交通情報は予約・訪問前に各施設や交通機関の公式情報をご確認ください。</p>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const destinations = [
+        {
+          id: "kyoto", title: "京都、路地の向こうへ", location: "京都府 · 関西", area: "関西",
+          mood: ["culture", "food", "relax"], description: "朝の寺社を歩いて、町家のカフェでひと休み。古都の静けさに出会う旅。",
+          tags: ["寺社めぐり", "町家カフェ", "街歩き"], season: "春・秋がおすすめ",
+          detail: "石畳の小路や季節の庭園をゆっくり巡る京都旅。朝の清水寺周辺から、鴨川沿いの夕暮れまで、歩くたびに違う表情を楽しめます。",
+          budget: "約4.5万〜7.5万円", access: "東京駅から東海道新幹線で京都駅へ約2時間15分〜2時間半。京都駅から市内各地へは地下鉄・バスで移動します。",
+          breakdown: [["往復交通", "約2.6万〜3万円"], ["宿泊（1泊）", "約8,000〜2万円"], ["食事", "約7,000〜1.4万円"], ["現地交通", "約4,000〜8,000円"]],
+          stay: "京都駅周辺は交通の便重視、四条河原町周辺は街歩きや食事重視の人におすすめ。",
+          spots: [["錦市場・先斗町", "京の食材や軽食を楽しめる市場と、鴨川沿いの飲食店街。"], ["清水寺・二年坂", "寺院と石畳の坂道が続く定番エリア。歩きやすい靴がおすすめ。"], ["鴨川・祇園", "川辺の散歩や花街の町並みを楽しめます。住民の方への配慮を。"]],
+          itinerary: [["1日目", "京都駅着 → 清水寺・二年坂 → 祇園を散策 → 先斗町で夕食。"], ["2日目", "朝の寺社を訪問 → 錦市場 → 鴨川沿いを散歩して京都駅へ。"]],
+          rainyPlan: "錦市場で食べ歩きや買い物を楽しみ、町家カフェや和菓子作り体験でひと休み。屋外の寺社めぐりは雨脚を見て、移動しやすい順に回りましょう。",
+          time: "1泊2日がおすすめ", best: "春・秋"
+        },
+        {
+          id: "hokkaido", title: "北海道、風を感じる旅", location: "北海道 · 北海道", area: "北海道",
+          mood: ["nature", "food", "relax"], description: "どこまでも続く景色と、土地の恵み。深呼吸したくなる北の大地へ。",
+          tags: ["大自然", "ご当地グルメ", "ドライブ"], season: "夏・冬がおすすめ",
+          detail: "札幌を拠点に街並みや市場をめぐり、時間に余裕があれば小樽へ。北海道各地の自然を楽しむ場合は、移動日を含めて日数を追加するのがおすすめです。",
+          budget: "約5.5万〜10万円", access: "羽田空港から新千歳空港まで飛行機で約1時間半〜2時間。空港から札幌駅まではJR快速で約40分が目安です。",
+          breakdown: [["往復航空券", "約2.5万〜5万円"], ["宿泊（1泊）", "約8,000〜1.8万円"], ["食事", "約8,000〜1.5万円"], ["現地交通", "約1.4万〜2.5万円"]],
+          stay: "札幌駅〜大通周辺は食事や市内移動に便利。富良野・美瑛へ行く場合は現地移動費を別途見込んでください。",
+          spots: [["大通公園・テレビ塔", "市中心部を東西にのびる公園。テレビ塔から市街地を眺められます。"], ["札幌市時計台", "札幌の歴史を伝える街なかの landmark。周辺の官公庁街とあわせて散策を。"], ["二条市場", "海鮮丼や北海道の食材を楽しめる市場。営業時間や定休日を確認しましょう。"]],
+          itinerary: [["1日目", "新千歳空港から札幌へ → 時計台・大通公園 → 市内で夕食。"], ["2日目", "二条市場で朝食 → 小樽へ日帰り、または札幌市内を観光 → 空港へ。"]],
+          rainyPlan: "札幌市時計台や北海道大学総合博物館など、屋内施設と地下街を中心に過ごすプランに変更。郊外への移動は道路・列車の運行情報を確認してください。",
+          time: "2泊3日以上がおすすめ", best: "夏・冬"
+        },
+        {
+          id: "okinawa", title: "沖縄、島時間に身をまかせて", location: "沖縄県 · 九州・沖縄", area: "九州・沖縄",
+          mood: ["nature", "food", "relax"], description: "青い海とゆったり流れる時間。何もしない贅沢を味わう島の休日。",
+          tags: ["海辺", "島さんぽ", "リラックス"], season: "春・秋がおすすめ",
+          detail: "透明な海を眺めたり、地元の食堂で沖縄そばを味わったり。予定を詰めこまず、島ならではのゆるやかな時間を満喫できます。",
+          budget: "約5.5万〜10.5万円", access: "羽田空港から那覇空港まで飛行機で約2時間半〜3時間。那覇市内へはゆいレールや空港バスで移動できます。",
+          breakdown: [["往復航空券", "約2.5万〜5万円"], ["宿泊（1泊）", "約1万〜2.5万円"], ["食事", "約8,000〜1.5万円"], ["現地交通", "約1.2万〜2万円"]],
+          stay: "那覇市内・国際通り周辺は食事や市内観光に便利。ビーチリゾートに泊まる場合は宿泊費と移動費が上がります。",
+          spots: [["国際通り・牧志公設市場", "土産店や食堂が集まる那覇の中心街。市場の営業状況は訪問前に確認を。"], ["首里城公園", "琉球王国の歴史にふれられる公園。復元整備区域など公式案内を確認してください。"], ["波上宮・波の上ビーチ", "市街地から立ち寄りやすい海辺。遊泳期間・区域は現地案内に従いましょう。"]],
+          itinerary: [["1日目", "那覇空港から市内へ → 首里城公園 → 国際通り周辺で夕食。"], ["2日目", "牧志公設市場や波上宮を散策 → フライト時刻に合わせて空港へ。"]],
+          rainyPlan: "那覇市内で牧志公設市場や沖縄県立博物館・美術館を訪れ、国際通りの屋内店舗を巡る日に。海辺や離島への移動は風や波、運航状況を確認しましょう。",
+          time: "2泊3日がおすすめ", best: "春・秋"
+        },
+        {
+          id: "kanazawa", title: "金沢、工芸と美食をめぐる", location: "石川県 · 中部", area: "中部",
+          mood: ["culture", "food", "relax"], description: "美しい庭園に、受け継がれる手仕事。しっとり大人の街歩き。",
+          tags: ["日本庭園", "伝統工芸", "海鮮"], season: "通年",
+          detail: "兼六園やひがし茶屋街をめぐり、九谷焼や金箔などの工芸にふれる金沢。近江町市場の旬の味覚も旅の楽しみです。",
+          budget: "約4.5万〜7.5万円", access: "東京駅から北陸新幹線で金沢駅へ約2時間半〜3時間。市内は路線バスや徒歩で観光できます。",
+          breakdown: [["往復交通", "約2.6万〜3万円"], ["宿泊（1泊）", "約8,000〜1.8万円"], ["食事", "約7,000〜1.4万円"], ["現地交通", "約4,000〜8,000円"]],
+          stay: "金沢駅周辺は到着後の移動に便利。香林坊・片町周辺なら飲食店や繁華街に近いです。",
+          spots: [["近江町市場", "鮮魚や地元食材が並ぶ市場。昼どきは混み合うことがあるので余裕を。"], ["兼六園・金沢城公園", "庭園と城跡を続けて見学できます。季節の開園時間を確認しましょう。"], ["ひがし茶屋街", "伝統的な町家が残る散策エリア。静かな街並みを楽しみましょう。"]],
+          itinerary: [["1日目", "近江町市場 → 兼六園・金沢城公園 → 香林坊周辺で夕食。"], ["2日目", "ひがし茶屋街を散策 → 工芸店やカフェ → 金沢駅へ。"]],
+          rainyPlan: "金沢21世紀美術館や石川県立歴史博物館でゆっくり鑑賞し、近江町市場で食事を楽しむコースに。ひがし茶屋街は雨具を用意して短めに散策しましょう。",
+          time: "1泊2日がおすすめ", best: "通年"
+        },
+        {
+          id: "nagano", title: "上高地、森と水の散歩道", location: "長野県 · 中部", area: "中部",
+          mood: ["nature", "relax"], description: "澄んだ梓川と山々に包まれて。歩くほど心がほどける山の休日。",
+          tags: ["ハイキング", "絶景", "森林浴"], season: "初夏・秋がおすすめ",
+          detail: "清らかな水辺と穂高連峰の景色に出会える上高地。河童橋から明神池までの散策は人気です。季節ごとの装備や交通情報を事前に確認して出かけましょう。",
+          budget: "約3.5万〜6.5万円", access: "新宿から松本まで特急あずさで約2時間40分、松本から上高地へはバスを乗り継ぎます。運行期間・時刻は事前確認が必要です。",
+          breakdown: [["往復交通", "約1.2万〜2.2万円"], ["宿泊（1泊）", "約8,000〜1.8万円"], ["食事", "約6,000〜1.2万円"], ["現地交通", "約8,000〜1.3万円"]],
+          stay: "松本駅周辺は宿や飲食店が多く前後泊に便利。温泉なら平湯温泉周辺も候補。上高地内の宿泊は早めの確認がおすすめ。",
+          spots: [["河童橋・梓川", "上高地散策の中心。穂高連峰を望む景色を楽しめます。"], ["大正池", "焼岳を背景にした池と立ち枯れの木々が印象的。遊歩道で向かえます。"], ["明神池", "河童橋から歩いて向かう静かな池。歩きやすい靴で出かけましょう。"]],
+          itinerary: [["1日目", "松本から上高地へ → 大正池から河童橋まで散策 → 松本または平湯温泉に宿泊。"], ["2日目", "朝の河童橋周辺 → 時間に応じて明神池へ → バスで松本へ。"]],
+          rainyPlan: "上高地の散策は無理をせず、松本市内の松本市美術館や博物館、温泉へ切り替えるプランに。大雨時はバスの運行状況や河川の増水情報を確認してください。",
+          time: "日帰り〜1泊がおすすめ", best: "初夏・秋"
+        },
+        {
+          id: "setouchi", title: "瀬戸内、島々をめぐる", location: "香川県 · 中国・四国", area: "中国・四国",
+          mood: ["nature", "culture", "relax"], description: "穏やかな海を渡って、小さな港町とアートに出会う島旅へ。",
+          tags: ["島めぐり", "アート", "瀬戸内の海"], season: "春・秋がおすすめ",
+          detail: "フェリーに乗って島から島へ。海辺の景色やアート、港町の小さな食堂を自分のペースでめぐる穏やかな瀬戸内の旅です。",
+          budget: "約4.5万〜8万円", access: "羽田空港から高松空港まで約1時間20分、空港から高松駅へはリムジンバス。島へは高松港からフェリーを利用します。",
+          breakdown: [["往復交通", "約2.5万〜4万円"], ["宿泊（1泊）", "約8,000〜1.8万円"], ["食事", "約7,000〜1.4万円"], ["現地交通", "約5,000〜1万円"]],
+          stay: "高松駅・高松港周辺なら島行きフェリーに乗りやすく、飲食店も見つけやすいです。",
+          spots: [["栗林公園", "池や築山を巡る回遊式庭園。園内をゆっくり歩く時間を確保しましょう。"], ["高松港・玉藻公園", "港の景色と高松城跡を楽しめるエリア。島行きフェリーにも便利。"], ["直島", "現代アートで知られる島。フェリー時刻や施設休館日を確認してください。"]],
+          itinerary: [["1日目", "高松空港から市内へ → 栗林公園 → 高松港周辺で夕食。"], ["2日目", "直島へ日帰り、または高松城跡を見学 → 港から空港へ。"]],
+          rainyPlan: "高松市美術館や商店街、うどん店を巡る市内中心の過ごし方がおすすめ。島へ渡るフェリーは欠航することがあるため、運航情報を確認し、無理な移動は避けましょう。",
+          time: "1泊2日がおすすめ", best: "春・秋"
+        },
+        {
+          id: "nikko", title: "日光、森にたたずむ社寺へ", location: "栃木県 · 関東", area: "関東",
+          mood: ["nature", "culture", "relax"], description: "杉並木の先に待つ歴史と自然。滝や温泉にも立ち寄って。",
+          tags: ["世界遺産", "滝めぐり", "温泉"], season: "初夏・秋がおすすめ",
+          detail: "日光東照宮のきらびやかな装飾や華厳の滝を楽しむ旅。奥日光まで足をのばせば、湖や温泉でのんびり過ごせます。",
+          budget: "約2.5万〜5万円", access: "浅草から東武日光駅まで特急で約2時間、または東京からJRで宇都宮経由。駅から社寺や中禅寺湖方面へは路線バスを利用します。",
+          breakdown: [["往復交通", "約5,000〜1.2万円"], ["宿泊（1泊）", "約8,000〜1.8万円"], ["食事", "約6,000〜1.2万円"], ["現地交通", "約6,000〜1万円"]],
+          stay: "東武日光駅・JR日光駅周辺は社寺めぐりに便利。奥日光や鬼怒川温泉は移動時間も確認を。",
+          spots: [["日光東照宮・輪王寺", "彫刻や社寺建築を見学できる世界遺産エリア。拝観情報を確認しましょう。"], ["神橋", "大谷川に架かる朱塗りの橋。駅から社寺へ向かう道中に立ち寄れます。"], ["華厳の滝・中禅寺湖", "奥日光を代表する景勝地。バスの所要時間や運行状況を確認しましょう。"]],
+          itinerary: [["1日目", "日光駅から社寺エリアへ → 東照宮・輪王寺 → 神橋周辺を散策。"], ["2日目", "バスで中禅寺湖・華厳の滝へ → 日光駅に戻り帰路へ。"]],
+          rainyPlan: "日光東照宮や輪王寺の建物・展示を中心に巡り、日光ゆば料理やカフェで休憩を。奥日光方面のバスや道路は天候の影響を受けるため、事前に運行情報を確認してください。",
+          time: "1泊2日がおすすめ", best: "初夏・秋"
+        },
+        {
+          id: "nagasaki", title: "長崎、坂道と港の物語", location: "長崎県 · 九州・沖縄", area: "九州・沖縄",
+          mood: ["culture", "food"], description: "異国情緒ある街並みと、港町ならではの食。夜景も楽しみに。",
+          tags: ["街歩き", "港町", "ご当地グルメ"], season: "通年",
+          detail: "坂道のある街を歩きながら、歴史ある洋館や教会を訪ねて。ちゃんぽんやカステラなど、長崎ならではの味も楽しみです。",
+          budget: "約5万〜9.5万円", access: "羽田空港から長崎空港まで約2時間。空港から市内へはリムジンバスで約40〜50分が目安です。",
+          breakdown: [["往復航空券", "約2.5万〜5万円"], ["宿泊（1泊）", "約8,000〜1.8万円"], ["食事", "約7,000〜1.4万円"], ["現地交通", "約1万〜1.5万円"]],
+          stay: "長崎駅周辺は到着後や市内移動に便利。浜町・新地中華街周辺は食事や繁華街を楽しみたい人向き。",
+          spots: [["出島・新地中華街", "歴史的な港町の面影と長崎グルメを楽しめるエリア。市電で移動しやすいです。"], ["大浦天主堂・グラバー園", "異国情緒ある建築や港を望む景色が魅力。坂道には歩きやすい靴を。"], ["稲佐山", "長崎の夜景を楽しめる展望スポット。運行時間や天候を確認してください。"]],
+          itinerary: [["1日目", "長崎駅から市内へ → 出島・新地中華街を散策して夕食。"], ["2日目", "大浦天主堂・グラバー園 → 夕方以降に稲佐山（時間が合えば） → 空港へ。"]],
+          rainyPlan: "出島の屋内展示や長崎歴史文化博物館を訪れ、新地中華街で食事を楽しむプランに。坂道や石畳は滑りやすいので、歩きやすい靴で移動しましょう。",
+          time: "1泊2日がおすすめ", best: "通年"
+        },
+        {
+          id: "aomori", title: "青森、北国の文化とりんごの旅", location: "青森県 · 東北", area: "東北", photoQuery: "青森県立美術館",
+          mood: ["nature", "food", "culture"], description: "ねぶたの熱気と、季節ごとに表情を変える北国の景色を楽しむ。",
+          tags: ["祭り・文化", "りんご", "街歩き"], season: "夏・秋がおすすめ",
+          detail: "青森市内の文化施設や市場をめぐり、郷土料理やりんごスイーツを味わう旅。ねぶた祭の時期は宿が混み合うため、早めの計画がおすすめです。",
+          budget: "約4.5万〜8万円", access: "東京駅から東北新幹線で新青森駅まで約3時間〜3時間半。青森駅方面へは在来線に乗り換えます。",
+          breakdown: [["往復交通", "約3.4万〜3.8万円"], ["宿泊（1泊）", "約6,000〜1.5万円"], ["食事", "約6,000〜1.2万円"], ["現地交通", "約3,000〜8,000円"]],
+          stay: "青森駅周辺は市場や港の散策に便利。祭り期間は市内宿泊施設が早く埋まるため予約状況を確認しましょう。",
+          spots: [["ねぶたの家 ワ・ラッセ", "ねぶた祭の山車や歴史を紹介する施設。祭りの季節以外も文化にふれられます。"], ["青森魚菜センター", "好みの具を選ぶ「のっけ丼」で知られる市場。営業時間を確認して訪問を。"], ["青森県立美術館", "青森ゆかりの芸術作品を鑑賞できます。青森駅からバスなどでアクセス。"]],
+          itinerary: [["1日目", "青森駅周辺へ → ワ・ラッセ → 市場で昼食 → 港周辺を散策。"], ["2日目", "青森県立美術館 → りんごのお菓子や土産を探して駅へ。"]],
+          rainyPlan: "ねぶたの家 ワ・ラッセ、青森県立美術館、青森魚菜センターなど屋内施設を中心に。屋外の港散策は雨が弱まった時間に短く楽しみましょう。",
+          time: "1泊2日がおすすめ", best: "夏・秋"
+        },
+        {
+          id: "matsushima", title: "松島、海と島をめぐる小旅行", location: "宮城県 · 東北", area: "東北",
+          mood: ["nature", "food", "relax"], description: "島影が浮かぶ湾を眺め、遊覧船と海の幸を楽しむ海辺の旅。",
+          tags: ["海景色", "遊覧船", "牡蠣"], season: "春・秋がおすすめ",
+          detail: "日本三景のひとつ松島で、寺院や海辺を歩き、遊覧船から島々を眺めます。仙台を拠点に日帰りで訪れる旅にも向いています。",
+          budget: "約3.5万〜7万円", access: "東京駅から東北新幹線で仙台駅まで約1時間半〜2時間。仙台からJR仙石線で松島海岸駅へ約40分が目安です。",
+          breakdown: [["往復交通", "約2.2万〜3万円"], ["宿泊（1泊）", "約7,000〜1.8万円"], ["食事", "約6,000〜1.2万円"], ["現地交通", "約3,000〜1万円"]],
+          stay: "松島海岸駅周辺は観光船や寺院に近く、仙台駅周辺は飲食・交通の選択肢が豊富です。",
+          spots: [["松島湾遊覧船", "湾内の島々を船上から眺められます。便の時刻や運航状況を確認しましょう。"], ["瑞巌寺・五大堂", "松島を代表する歴史ある寺院と海辺の堂。歩いて巡りやすいエリアです。"], ["円通院", "庭園や建築を楽しめる寺院。季節の行事や拝観時間は公式案内を。"]],
+          itinerary: [["1日目", "仙台から松島へ → 瑞巌寺・五大堂を散策 → 海鮮の夕食。"], ["2日目", "遊覧船で湾内をめぐる → 円通院や土産店に立ち寄り仙台へ。"]],
+          rainyPlan: "瑞巌寺の堂内を見学し、松島さかな市場で食事や買い物を楽しむ過ごし方に。遊覧船は天候で運休する場合があるため、当日の運航状況を確認してください。",
+          time: "1泊2日または仙台から日帰り", best: "春・秋"
+        },
+        {
+          id: "tokyo", title: "東京、路地裏と新しい景色", location: "東京都 · 関東", area: "関東",
+          mood: ["culture", "food"], description: "下町の商店街から美術館まで。街ごとに違う表情を歩いて発見。",
+          tags: ["下町さんぽ", "美術館", "グルメ"], season: "通年",
+          detail: "浅草や上野など、エリアをしぼって街歩きを楽しむ東京旅。電車で移動しながら、老舗の味と新しいカルチャーを一度に味わえます。",
+          budget: "約2万〜5万円", access: "東京駅・品川駅などを起点に、JRや地下鉄で各エリアへ移動。訪問先を2〜3エリアにしぼると回りやすいです。",
+          breakdown: [["都内移動", "約2,000〜5,000円"], ["宿泊（1泊）", "約1万〜2.5万円"], ["食事", "約6,000〜1.2万円"], ["現地交通", "約2,000〜5,000円"]],
+          stay: "上野・浅草周辺は下町観光に便利。新宿・東京駅周辺は乗り換えを重視したい人に向いています。",
+          spots: [["浅草・浅草寺", "仲見世通りや隅田川沿いを歩ける定番エリア。休日は朝の訪問もおすすめ。"], ["上野公園・博物館エリア", "美術館や博物館が集まる文化エリア。展示替えや休館日を確認しましょう。"], ["谷中銀座", "昔ながらの商店街と路地の雰囲気を楽しめます。店舗の営業時間に合わせて訪問を。"]],
+          itinerary: [["1日目", "浅草寺と仲見世を散策 → 隅田川周辺 → 上野で美術館または夕食。"], ["2日目", "谷中銀座を歩く → 気になるカフェや展示に立ち寄り帰路へ。"]],
+          rainyPlan: "上野の美術館・博物館や屋内の商業施設を中心に、浅草では屋根のある仲見世周辺を散策。行き先をエリアごとにまとめると、雨の中の移動を減らせます。",
+          time: "1泊2日がおすすめ", best: "通年"
+        },
+        {
+          id: "hakone", title: "箱根、温泉とアートに浸る", location: "神奈川県 · 関東", area: "関東",
+          mood: ["nature", "culture", "relax"], description: "山の景色と温泉、美術館をめぐって心と体をリセット。",
+          tags: ["温泉", "美術館", "山景色"], season: "春・秋がおすすめ",
+          detail: "箱根湯本を起点に、温泉や美術館、芦ノ湖の景色を楽しむ旅。交通機関を組み合わせるため、周遊きっぷや運行情報を確認しましょう。",
+          budget: "約3.5万〜7万円", access: "新宿から小田急線で箱根湯本まで約1時間半（特急利用時）。東京駅から小田原経由で向かう方法もあります。",
+          breakdown: [["往復交通", "約4,000〜1万円"], ["宿泊（1泊）", "約1.5万〜3.5万円"], ["食事", "約7,000〜1.5万円"], ["現地交通・施設", "約7,000〜1.5万円"]],
+          stay: "箱根湯本は交通と食事に便利。強羅は美術館めぐり、芦ノ湖周辺は湖畔の景色を楽しみたい人向きです。",
+          spots: [["箱根彫刻の森美術館", "屋外展示と自然を一緒に楽しめる美術館。営業時間を確認しましょう。"], ["大涌谷", "火山活動を感じられる景勝地。立入制限がある場合は現地案内に従ってください。"], ["芦ノ湖・箱根神社", "湖畔の散策や遊覧船、神社参拝を楽しめます。天候による運航情報も確認を。"]],
+          itinerary: [["1日目", "箱根湯本から強羅へ → 彫刻の森美術館 → 温泉宿でゆっくり。"], ["2日目", "大涌谷・芦ノ湖周辺 → 箱根神社に立ち寄り帰路へ。"]],
+          rainyPlan: "箱根ガラスの森美術館の屋内展示や日帰り温泉で過ごすプランに変更。山道の交通機関は天候の影響を受けやすいので、運行状況を確認してから移動しましょう。",
+          time: "1泊2日がおすすめ", best: "春・秋"
+        },
+        {
+          id: "osaka", title: "大阪、食いだおれと街の熱気", location: "大阪府 · 関西", area: "関西",
+          mood: ["food", "culture"], description: "粉もんや市場の味を楽しみながら、活気あふれる街を散策。",
+          tags: ["食べ歩き", "街歩き", "エンタメ"], season: "通年",
+          detail: "なんばや道頓堀の食べ歩きに、歴史ある大阪城や市場めぐりを加えた街旅。人気施設や飲食店は事前に混雑状況を確認しましょう。",
+          budget: "約4.5万〜8万円", access: "東京駅から東海道新幹線で新大阪駅まで約2時間半〜3時間。新大阪から市内中心部へは地下鉄で移動します。",
+          breakdown: [["往復交通", "約2.7万〜3.2万円"], ["宿泊（1泊）", "約8,000〜2万円"], ["食事", "約7,000〜1.5万円"], ["現地交通・施設", "約4,000〜1万円"]],
+          stay: "なんば・心斎橋は食事や夜の街歩きに便利。梅田・大阪駅周辺は乗り換えや買い物に向いています。",
+          spots: [["道頓堀・心斎橋", "飲食店や商店が集まる繁華街。混雑時は時間に余裕を持ちましょう。"], ["大阪城公園", "城郭と広い公園を散策できます。天守閣の開館時間を確認してください。"], ["黒門市場", "鮮魚や食べ歩きの店が並ぶ市場。店舗ごとに営業時間が異なります。"]],
+          itinerary: [["1日目", "新大阪から市内へ → 大阪城公園 → なんば・道頓堀で夕食。"], ["2日目", "黒門市場で朝食 → 心斎橋を散策 → 梅田で買い物して新大阪へ。"]],
+          rainyPlan: "海遊館や大阪の地下街・駅ビルを巡り、道頓堀では屋根のある店で食べ歩きを。屋外の大阪城公園は天気が落ち着いてから訪れるのがおすすめです。",
+          time: "1泊2日がおすすめ", best: "通年"
+        },
+        {
+          id: "hiroshima", title: "広島、平和の記憶と宮島の景色", location: "広島県 · 中国・四国", area: "中国・四国",
+          mood: ["culture", "food", "nature"], description: "市内の歴史をたどり、海を渡って宮島の社寺と自然に出会う。",
+          tags: ["歴史", "島さんぽ", "お好み焼き"], season: "春・秋がおすすめ",
+          detail: "広島市内で平和について学び、宮島へ足をのばす旅。島内は歩く時間が長くなるので、歩きやすい靴と余裕のある予定がおすすめです。",
+          budget: "約5万〜9万円", access: "東京駅から東海道・山陽新幹線で広島駅まで約4時間。宮島へは港からフェリーに乗ります。",
+          breakdown: [["往復交通", "約3.6万〜4.2万円"], ["宿泊（1泊）", "約7,000〜1.8万円"], ["食事", "約6,000〜1.2万円"], ["現地交通・船", "約4,000〜1万円"]],
+          stay: "広島駅周辺は新幹線や市内移動に便利。平和記念公園周辺は市内観光を中心にする人向きです。",
+          spots: [["平和記念公園・資料館", "平和について学ぶ施設と公園。混雑時の予約・入館案内を確認してください。"], ["宮島・厳島神社", "海上に建つ社殿と島の自然が魅力。潮位やフェリー運航情報を確認しましょう。"], ["お好み村・広島市内", "広島風お好み焼きなど地元の味を楽しめます。店舗ごとの営業時間を確認。"]],
+          itinerary: [["1日目", "広島駅から平和記念公園・資料館へ → 市内でお好み焼き。"], ["2日目", "宮島へ渡り厳島神社と島内を散策 → フェリーで戻り広島駅へ。"]],
+          rainyPlan: "広島平和記念資料館でじっくり過ごし、市内でお好み焼きを楽しむ日に。宮島へ渡る場合はフェリーの運航や潮位、強風の情報を確認してください。",
+          time: "1泊2日がおすすめ", best: "春・秋"
+        },
+        {
+          id: "matsuyama", title: "松山、道後の湯と文学の街", location: "愛媛県 · 中国・四国", area: "中国・四国",
+          mood: ["culture", "food", "relax"], description: "歴史ある温泉街を歩き、城下町の景色と柑橘の味を楽しむ。",
+          tags: ["温泉", "城下町", "柑橘"], season: "通年",
+          detail: "道後温泉の街並みと松山城をゆったり巡る旅。路面電車で主要スポットを結びやすく、温泉街の散策や地元の柑橘スイーツも楽しめます。",
+          budget: "約4.5万〜8.5万円", access: "羽田空港から松山空港まで飛行機で約1時間半〜2時間。空港から市内へはリムジンバスなどを利用します。",
+          breakdown: [["往復航空券", "約2.5万〜4.5万円"], ["宿泊（1泊）", "約8,000〜2万円"], ["食事", "約7,000〜1.4万円"], ["現地交通・入浴", "約5,000〜1万円"]],
+          stay: "道後温泉周辺は温泉街を満喫したい人に便利。松山市駅・大街道周辺は市内観光や食事の拠点に。",
+          spots: [["道後温泉本館・商店街", "温泉街の中心。営業状況や入浴方法は訪問前に公式情報を確認しましょう。"], ["松山城", "市街地を見渡せる城跡。ロープウェイなどの運行・開館時間を確認してください。"], ["坂の上の雲ミュージアム", "松山ゆかりの歴史や文学にふれられる施設。休館日と展示情報を確認。"]],
+          itinerary: [["1日目", "松山空港から市内へ → 松山城と城下町 → 道後温泉街に宿泊。"], ["2日目", "道後温泉本館周辺を散策 → 柑橘のお土産 → 空港へ。"]],
+          rainyPlan: "道後温泉で湯めぐりを楽しみ、坂の上の雲ミュージアムなど屋内施設を訪れるプランに。松山城など屋外の移動は雨や風の状況に合わせて調整しましょう。",
+          time: "1泊2日がおすすめ", best: "通年"
+        },
+        {
+          id: "fukuoka", title: "福岡、屋台と港町の休日", location: "福岡県 · 九州・沖縄", area: "九州・沖縄", photoQuery: "大濠公園",
+          mood: ["food", "culture"], description: "街なかの屋台や市場をめぐり、気軽に楽しむ食と街歩き。",
+          tags: ["屋台", "ご当地グルメ", "街歩き"], season: "通年",
+          detail: "博多や天神を拠点に、寺社や市場、屋台をめぐる福岡旅。空港から市内中心部が近く、短い日程でも食と観光を楽しみやすいのが魅力です。",
+          budget: "約4.5万〜8.5万円", access: "羽田空港から福岡空港まで飛行機で約2時間。空港から博多駅までは地下鉄で約5分が目安です。",
+          breakdown: [["往復航空券", "約2.5万〜4.5万円"], ["宿泊（1泊）", "約8,000〜2万円"], ["食事", "約7,000〜1.5万円"], ["現地交通", "約3,000〜8,000円"]],
+          stay: "博多駅周辺は空港移動に便利。天神・中洲周辺は買い物や屋台を楽しみたい人に向いています。",
+          spots: [["櫛田神社・博多町家", "博多の歴史や祭り文化を感じられるエリア。周辺の古い町並みも散策できます。"], ["天神・中洲の屋台", "夜の福岡らしい食体験。出店場所や営業日は天候・店舗により変わります。"], ["大濠公園", "池の周りを散歩できる市民公園。近くの美術館などと組み合わせられます。"]],
+          itinerary: [["1日目", "博多駅から櫛田神社・町家エリアへ → 天神・中洲で夕食。"], ["2日目", "大濠公園を散歩 → 天神で買い物やカフェ → 空港へ。"]],
+          rainyPlan: "福岡アジア美術館や博多町家ふるさと館を訪れ、天神・博多の地下街や商業施設で食事と買い物を楽しむコースに。屋台は営業状況を確認しましょう。",
+          time: "1泊2日がおすすめ", best: "通年"
+        },
+        {
+          id: "kumamoto", title: "熊本、城下町から阿蘇の草原へ", location: "熊本県 · 九州・沖縄", area: "九州・沖縄",
+          mood: ["nature", "culture", "food"], description: "城下町の歴史と、阿蘇の雄大な景色を組み合わせた旅。",
+          tags: ["城下町", "火山景観", "郷土料理"], season: "春・秋がおすすめ",
+          detail: "熊本市内の城下町を歩き、日程に余裕があれば阿蘇まで足をのばす旅。阿蘇方面は移動距離があるため、公共交通やレンタカーを事前に計画しましょう。",
+          budget: "約4.5万〜9万円", access: "羽田空港から阿蘇くまもと空港まで約2時間。空港から熊本市内へは空港リムジンバスが利用できます。",
+          breakdown: [["往復航空券", "約2.5万〜4.5万円"], ["宿泊（1泊）", "約7,000〜1.8万円"], ["食事", "約6,000〜1.2万円"], ["現地交通", "約5,000〜1.5万円"]],
+          stay: "熊本駅・市電沿線は市内観光に便利。阿蘇を訪れる場合は阿蘇駅周辺や温泉地での宿泊も検討を。",
+          spots: [["熊本城・城彩苑", "熊本の歴史と食を楽しめるエリア。公開状況や入園時間を公式情報で確認。"], ["水前寺成趣園", "池や築山を巡る回遊式庭園。市電でアクセスしやすい市内の見どころ。"], ["阿蘇・草千里", "火山と草原の景観を楽しめます。火山活動による立入規制の最新情報を確認。"]],
+          itinerary: [["1日目", "熊本市内へ → 熊本城・城彩苑を見学 → 市内で郷土料理。"], ["2日目", "阿蘇方面へ（移動時間を確認）または水前寺成趣園 → 空港へ。"]],
+          rainyPlan: "熊本城ミュージアムわくわく座や熊本市内の展示施設を巡り、郷土料理を味わう日に。阿蘇方面は雨や霧で視界が悪くなることがあるため、交通・火山情報を確認し無理な移動は避けてください。",
+          time: "1泊2日〜2泊3日がおすすめ", best: "春・秋"
+        },
+        {
+          id: "kagoshima", title: "鹿児島、桜島と温泉の旅", location: "鹿児島県 · 九州・沖縄", area: "九州・沖縄",
+          mood: ["nature", "food", "relax"], description: "火山の景色を眺め、温泉と黒豚料理で南九州を満喫。",
+          tags: ["火山景観", "温泉", "黒豚"], season: "春・秋がおすすめ",
+          detail: "鹿児島市内を拠点に、桜島フェリーや展望スポットを訪れる旅。火山活動や天候による立ち入り範囲の情報を確認しましょう。",
+          budget: "約5万〜9.5万円", access: "羽田空港から鹿児島空港まで約2時間。空港から鹿児島市内へは空港バスで約40〜50分が目安です。",
+          breakdown: [["往復航空券", "約2.5万〜5万円"], ["宿泊（1泊）", "約8,000〜2万円"], ["食事", "約7,000〜1.4万円"], ["現地交通・船", "約1万〜1.5万円"]],
+          stay: "鹿児島中央駅周辺は交通の拠点に便利。天文館周辺は飲食店や繁華街に近いです。",
+          spots: [["桜島フェリー・湯之平展望所", "市街地からフェリーで桜島へ。火山活動による規制やバス時刻を確認。"], ["仙巌園", "錦江湾と桜島を望む庭園。歴史的建物や食事処もあり、散策におすすめ。"], ["天文館", "飲食店や土産店が集まる繁華街。黒豚料理や白熊などのご当地グルメを。"]],
+          itinerary: [["1日目", "鹿児島市内へ → 仙巌園を散策 → 天文館で黒豚料理。"], ["2日目", "桜島フェリーで島へ → 展望所や足湯 → 市内・空港へ。"]],
+          rainyPlan: "いおワールドかごしま水族館や鹿児島市内の博物館を訪れ、天文館で食事を楽しむプランに。桜島フェリーや展望所への移動は天候・運航情報を確認してください。",
+          time: "1泊2日がおすすめ", best: "春・秋"
+        }
+      ];
+
+      const tripProfiles = {
+        kyoto: { food: ["飲食エリア：錦市場、先斗町。名物候補：湯豆腐、京漬物、抹茶菓子。", "朝食や夕食は人気店の営業日・予約可否を訪問前に確認。"], experiences: ["寺社の庭園鑑賞と町家周辺の街歩き。", "和菓子作りや茶の体験は開催施設・予約条件を確認。"], photos: ["清水寺周辺の坂道と町並み", "鴨川沿い（周囲の人や私有地に配慮）"], transports: ["train", "bus"], companions: ["solo", "partner", "friends"], days: ["2", "3"], stays: [100, 90, 60], travel: [25, 30, 20] },
+        hokkaido: { food: ["飲食エリア：札幌・二条市場。名物候補：海鮮、味噌ラーメン、スープカレー。", "市場や飲食店の営業時間・提供内容は事前確認。"], experiences: ["札幌市内の市場・公園めぐり。", "小樽や郊外へ足を延ばす場合は別途移動時間を確保。"], photos: ["大通公園から眺める札幌市街", "小樽運河（札幌から移動する場合）"], transports: ["plane", "train", "car", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["3"], stays: [60, 45, 70], travel: [20, 35, 40] },
+        okinawa: { food: ["飲食エリア：那覇・国際通り周辺。名物候補：沖縄そば、タコライス、サーターアンダギー。", "店舗・市場の営業状況は訪問前に確認。"], experiences: ["首里城公園と那覇市内の歴史散策。", "ビーチ・離島へ行く場合は天候、運航、遊泳情報を確認。"], photos: ["波上宮周辺の海辺", "首里城公園（公開区域・撮影ルールを確認）"], transports: ["plane", "car", "bus"], companions: ["partner", "friends", "family"], days: ["3"], stays: [70, 60, 60], travel: [25, 30, 30] },
+        kanazawa: { food: ["飲食エリア：近江町市場。名物候補：海鮮、金沢おでん、和菓子。", "市場の店舗ごとの営業日・営業時間を確認。"], experiences: ["兼六園・金沢城公園の散策。", "金箔・九谷焼などの工芸体験は実施施設と予約条件を確認。"], photos: ["兼六園の園路・庭園", "ひがし茶屋街の町並み（通行・撮影マナーに配慮）"], transports: ["train", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["2"], stays: [60, 100, 70], travel: [20, 25, 20] },
+        nagano: { food: ["飲食エリア：松本市内・上高地の食事処。名物候補：信州そば、おやき。", "山間部は店が限られるため営業日・食事場所を確認。"], experiences: ["河童橋から梓川沿いの自然散策。", "上高地の開山期間、遊歩道、天候・交通情報を必ず確認。"], photos: ["河童橋から望む穂高連峰", "大正池の水辺（遊歩道の状況に従う）"], transports: ["train", "bus", "car"], companions: ["solo", "partner", "friends", "family"], days: ["1", "2"], stays: [60, 80, 90], travel: [30, 35, 40] },
+        setouchi: { food: ["飲食エリア：高松港・島内の飲食店。名物候補：讃岐うどん、瀬戸内の魚介。", "島内店舗は営業日が限られる場合があるため要確認。"], experiences: ["高松港からフェリーで島を訪問。", "直島の美術施設は休館日・予約・島内交通を事前確認。"], photos: ["高松港から望む瀬戸内海", "直島の港周辺（作品の撮影ルールに従う）"], transports: ["plane", "train", "ferry", "bus"], companions: ["solo", "partner", "friends"], days: ["2", "3"], stays: [70, 65, 75], travel: [25, 30, 35] },
+        nikko: { food: ["飲食エリア：日光駅・社寺周辺。名物候補：湯波料理、そば。", "奥日光方面は飲食店が限られるため事前確認。"], experiences: ["日光東照宮など社寺建築の見学。", "中禅寺湖・華厳の滝は季節とバス運行に合わせて計画。"], photos: ["神橋と大谷川", "中禅寺湖周辺（天候・立入案内に従う）"], transports: ["train", "bus", "car"], companions: ["solo", "partner", "friends", "family"], days: ["1", "2"], stays: [100, 45, 70], travel: [25, 20, 45] },
+        nagasaki: { food: ["飲食エリア：新地中華街・浜町。名物候補：ちゃんぽん、皿うどん、カステラ。", "飲食店の営業時間・混雑状況を確認。"], experiences: ["出島やグラバー園など港町の歴史散策。", "稲佐山展望台は天候と交通機関の運行情報を確認。"], photos: ["グラバー園から望む港", "稲佐山展望台（夜間の帰路も計画）"], transports: ["plane", "train", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["2"], stays: [80, 110, 75], travel: [25, 30, 35] },
+        aomori: { food: ["飲食エリア：青森魚菜センター・青森駅周辺。名物候補：のっけ丼、りんご菓子。", "市場の利用方法・営業時間を事前に確認。"], experiences: ["ねぶたの家 ワ・ラッセで祭り文化を知る。", "青森県立美術館の展示・休館日を公式案内で確認。"], photos: ["青森県立美術館の建築（撮影案内に従う）", "青森ベイエリアの港の景色"], transports: ["train", "bus", "car"], companions: ["solo", "partner", "friends", "family"], days: ["2"], stays: [80, 60, 75], travel: [20, 25, 25] },
+        matsushima: { food: ["飲食エリア：松島海岸駅周辺。名物候補：牡蠣、笹かまぼこ、海産物。", "季節や店舗により提供内容が異なるため確認。"], experiences: ["松島湾遊覧船と瑞巌寺・五大堂の散策。", "遊覧船の便・運航状況と寺院の拝観時間を確認。"], photos: ["松島湾の島々（遊覧船・海岸から）", "五大堂周辺の海景色"], transports: ["train", "bus", "car", "ferry"], companions: ["solo", "partner", "friends", "family"], days: ["1", "2"], stays: [70, 75, 60], travel: [20, 20, 15] },
+        tokyo: { food: ["飲食エリア：訪問する街の商店街・飲食店。名物候補はエリアごとに異なります。", "店舗選びは営業時間や予約条件を確認。"], experiences: ["路地・商店街と美術館などを組み合わせた街歩き。", "移動先を絞り、混雑時間を避けると回りやすくなります。"], photos: ["訪問エリアの公園・街並み", "展望施設は営業・撮影規則を確認"], transports: ["train", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["1", "2"], stays: [70, 80, 60], travel: [20, 25, 20] },
+        hakone: { food: ["飲食エリア：箱根湯本・強羅周辺。名物候補：湯葉、そば、温泉まんじゅう。", "施設や飲食店の営業日を確認。"], experiences: ["美術館と温泉を組み合わせてゆったり過ごす。", "ロープウェイ・船などは運行状況と火山情報を確認。"], photos: ["芦ノ湖畔と箱根神社周辺", "彫刻の森美術館（館内撮影規則に従う）"], transports: ["train", "bus", "car"], companions: ["partner", "friends", "family"], days: ["2"], stays: [100, 90, 80], travel: [25, 35, 30] },
+        osaka: { food: ["飲食エリア：道頓堀・黒門市場。名物候補：たこ焼き、お好み焼き、串カツ。", "屋台・店舗の営業時間と混雑状況は訪問前に確認。"], experiences: ["道頓堀・心斎橋の街歩きと大阪城公園の見学。", "水族館などの人気施設は営業・予約情報を確認。"], photos: ["道頓堀川沿いの街景色", "大阪城公園（施設の撮影ルールに従う）"], transports: ["train", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["1", "2"], stays: [60, 80, 70], travel: [20, 25, 25] },
+        hiroshima: { food: ["飲食エリア：広島市内。名物候補：広島風お好み焼き、牡蠣（季節・提供状況による）。", "宮島・市内の飲食店の営業状況を確認。"], experiences: ["平和記念公園・資料館で学び、宮島を散策。", "資料館の入館案内、フェリー運航、潮位を事前確認。"], photos: ["平和記念公園の景観（施設ルールを尊重）", "宮島の海岸から望む厳島神社"], transports: ["train", "plane", "ferry", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["2"], stays: [100, 90, 80], travel: [25, 40, 30] },
+        matsuyama: { food: ["飲食エリア：道後温泉・大街道周辺。名物候補：鯛めし、柑橘、じゃこ天。", "店舗や温泉施設の営業状況を確認。"], experiences: ["道後温泉街の散策と松山城の見学。", "温泉施設の入浴方法、松山城の開館・ロープウェイ情報を確認。"], photos: ["道後温泉本館周辺の街並み", "松山城から望む市街地"], transports: ["plane", "train", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["2"], stays: [80, 90, 60], travel: [20, 25, 20] },
+        fukuoka: { food: ["飲食エリア：博多・天神・中洲。名物候補：博多ラーメン、もつ鍋、明太子。", "屋台は出店・営業が天候や店舗で変わるため確認。"], experiences: ["櫛田神社・博多町家の散策と屋台文化を楽しむ。", "大濠公園や美術館を組み合わせた市内観光。"], photos: ["大濠公園の池と園路", "博多町家周辺の街並み（撮影マナーに配慮）"], transports: ["plane", "train", "bus"], companions: ["solo", "partner", "friends", "family"], days: ["1", "2"], stays: [60, 65, 60], travel: [20, 20, 20] },
+        kumamoto: { food: ["飲食エリア：熊本城・市街地周辺。名物候補：馬肉料理、からし蓮根、熊本ラーメン。", "阿蘇方面は食事場所・営業時間を事前確認。"], experiences: ["熊本城と城彩苑の見学。", "阿蘇方面は交通手段・火山情報・立入規制を確認。"], photos: ["熊本城周辺（公開区域・撮影案内に従う）", "草千里から望む阿蘇（規制・天候を確認）"], transports: ["plane", "train", "bus", "car"], companions: ["partner", "friends", "family"], days: ["2", "3"], stays: [90, 75, 100], travel: [25, 20, 50] },
+        kagoshima: { food: ["飲食エリア：天文館・鹿児島中央駅周辺。名物候補：黒豚料理、さつま揚げ、白熊。", "店舗の営業状況・提供時期を確認。"], experiences: ["桜島フェリーで渡り、展望所や足湯を訪ねる。", "火山活動・立入規制・フェリー運航・バス時刻を事前確認。"], photos: ["仙巌園から望む桜島", "桜島フェリーからの錦江湾"], transports: ["plane", "train", "ferry", "bus", "car"], companions: ["partner", "friends", "family"], days: ["2"], stays: [80, 75, 60], travel: [25, 30, 20] }
+      };
+
+      const regionalFoods = {
+        kyoto: [["湯豆腐", "昆布だしで味わう豆腐料理。寺社めぐりの後にゆっくり食事をしたい人に。", "約1,500〜4,000円", "南禅寺・嵐山周辺"], ["京料理・おばんざい", "季節の京野菜や小鉢を楽しむ京都らしい食事。", "約1,000〜3,500円", "錦市場・祇園周辺"], ["抹茶スイーツ", "宇治抹茶の香りを生かした甘味や菓子。散策中の休憩に。", "約500〜1,500円", "祇園・宇治・錦市場周辺"]],
+        hokkaido: [["海鮮丼", "旬の魚介を味わう市場グルメ。魚介好きや朝食を楽しみたい人に。", "約1,500〜4,000円", "二条市場・札幌市内"], ["札幌味噌ラーメン", "味噌のコクと札幌らしい麺を楽しめる一杯。", "約900〜1,500円", "札幌駅・すすきの周辺"], ["スープカレー", "野菜や肉をスパイススープで味わう札幌発祥の料理。", "約1,200〜2,000円", "札幌市内"]],
+        okinawa: [["沖縄そば", "豚骨・かつおだしのスープと沖縄独特の麺が特徴。地元の定番を味わいたい人に。", "約700〜1,200円", "那覇・国際通り周辺"], ["タコライス", "スパイスミートと野菜をご飯にのせた沖縄生まれの料理。", "約800〜1,300円", "那覇市内"], ["サーターアンダギー", "外はさっくり、中はふんわりした沖縄の揚げ菓子。食べ歩きや土産に。", "約150〜400円", "牧志公設市場・国際通り周辺"]],
+        kanazawa: [["金沢おでん", "車麩や赤巻など地域色のある具材も楽しめるおでん。", "約1,000〜3,000円", "近江町市場・香林坊周辺"], ["海鮮丼", "日本海の魚介を中心にした市場めし。旬の味を楽しみたい人に。", "約1,500〜4,000円", "近江町市場"], ["金箔ソフト・和菓子", "金沢らしい金箔や上生菓子を楽しむ甘味。散策の休憩に。", "約500〜1,500円", "ひがし茶屋街・兼六園周辺"]],
+        nagano: [["信州そば", "香りのよいそばを冷・温で味わう長野の定番。", "約800〜1,800円", "松本市内・上高地周辺"], ["おやき", "野沢菜などの具を小麦生地で包んだ郷土食。軽食や食べ歩きに。", "約200〜500円", "松本市内"], ["山賊焼", "にんにく醤油の下味をつけて揚げる松本の鶏料理。", "約900〜1,600円", "松本市内"]],
+        setouchi: [["讃岐うどん", "いりこだしやコシのある麺が魅力。高松市内のうどん店巡りに。", "約300〜800円", "高松市内・高松港周辺"], ["骨付鳥", "スパイスをきかせて焼く香川の鶏料理。夕食にしっかり食べたい人に。", "約1,000〜1,500円", "高松市内"], ["瀬戸内の魚介", "季節の魚や地魚を使った料理。港町や島の食堂で出会えます。", "約1,000〜3,500円", "高松港・島内"]],
+        nikko: [["日光湯波料理", "大豆のうまみを生かした湯波を煮物や刺身で味わう郷土料理。", "約1,500〜3,500円", "日光駅・社寺周辺"], ["日光そば", "山あいの水と地元食材を楽しむそば。社寺散策の昼食に。", "約800〜1,800円", "日光駅・東照宮周辺"], ["揚げゆばまんじゅう", "湯波を使った衣の香ばしさが楽しめる食べ歩き菓子。", "約200〜500円", "神橋・社寺周辺"]],
+        nagasaki: [["長崎ちゃんぽん", "魚介・肉・野菜をたっぷり使った長崎生まれの麺料理。", "約900〜1,500円", "新地中華街・浜町周辺"], ["皿うどん", "具だくさんのあんと細麺または太麺を味わう長崎名物。", "約900〜1,600円", "新地中華街周辺"], ["カステラ", "しっとりした生地とざらめが特徴の長崎菓子。土産にもおすすめ。", "約300〜1,500円", "新地・長崎駅周辺"]],
+        aomori: [["のっけ丼", "市場で好みの具を選んでご飯にのせる青森魚菜センターの名物体験。", "約1,500〜3,000円", "青森魚菜センター"], ["青森りんごスイーツ", "青森県産りんごを使ったパイや菓子。カフェ休憩や土産に。", "約300〜1,200円", "青森駅・A-FACTORY周辺"], ["貝焼き味噌", "ホタテなどを味噌と卵で仕立てる青森の郷土料理。", "約800〜1,500円", "青森市内"]],
+        matsushima: [["松島の牡蠣", "松島湾周辺で親しまれる牡蠣料理。旬や提供方法は店舗ごとに確認を。", "約800〜3,000円", "松島海岸駅周辺"], ["笹かまぼこ", "魚のすり身を焼き上げた宮城の名産。焼きたて体験を扱う店も。", "約200〜800円", "松島海岸・仙台市内"], ["ずんだ餅", "枝豆の風味を生かした宮城の甘味。散策中のおやつに。", "約300〜800円", "松島海岸・仙台市内"]],
+        tokyo: [["もんじゃ焼き", "具材を鉄板で焼きながら楽しむ東京・月島発祥の料理。", "約1,000〜2,000円", "月島"], ["江戸前寿司", "東京湾の魚介や職人仕事を楽しむ寿司。", "約1,500〜5,000円", "浅草・築地・上野周辺"], ["深川めし", "あさりを使った東京の郷土料理。下町散策の食事に。", "約1,000〜2,000円", "深川・門前仲町周辺"]],
+        hakone: [["箱根そば・自然薯料理", "山の水や自然薯を生かした食事。温泉街散策の昼食に。", "約1,000〜2,500円", "箱根湯本・強羅周辺"], ["温泉まんじゅう", "温泉街で親しまれる蒸しまんじゅう。食べ歩きや土産に。", "約150〜400円", "箱根湯本"], ["小田原・箱根のかまぼこ", "魚のすり身を使った地域の名産。店頭で食べ比べも楽しめます。", "約300〜1,500円", "箱根湯本・小田原"]],
+        osaka: [["たこ焼き", "だしのきいた生地とソースの大阪定番。食べ歩きにぴったり。", "約500〜900円", "道頓堀・なんば周辺"], ["お好み焼き", "キャベツや具材を焼き上げる大阪の粉もん。", "約900〜1,600円", "道頓堀・心斎橋周辺"], ["串カツ", "具材を衣で揚げる大阪の味。店ごとのルールを確認して楽しんで。", "約150〜500円／本", "新世界・なんば周辺"]],
+        hiroshima: [["広島のお好み焼き", "麺・キャベツ・具材を重ねて焼く広島らしい一枚。", "約900〜1,500円", "広島駅・お好み村周辺"], ["宮島のあなご飯", "瀬戸内の穴子を香ばしく焼き、ご飯と味わう名物。", "約2,000〜3,500円", "宮島表参道周辺"], ["牡蠣料理", "焼き牡蠣や牡蠣飯など、季節の瀬戸内の味。提供時期は店舗に確認を。", "約500〜2,500円", "宮島・広島市内"]],
+        matsuyama: [["鯛めし", "炊き込み式と刺身をのせる式がある愛媛の鯛料理。", "約1,200〜2,500円", "道後・大街道周辺"], ["じゃこ天", "小魚のすり身を揚げた愛媛の名物。軽食や土産に。", "約200〜600円", "道後商店街・松山市内"], ["みかん・柑橘スイーツ", "愛媛の柑橘を使ったジュースや甘味。季節の品種も楽しめます。", "約300〜1,200円", "道後・松山市内"]],
+        fukuoka: [["博多ラーメン", "豚骨スープと細麺が特徴。替え玉文化も含めて楽しめます。", "約700〜1,200円", "博多駅・天神周辺"], ["もつ鍋", "牛もつと野菜を煮込む福岡の鍋料理。夕食やグループ旅に。", "約1,500〜3,000円", "博多・天神周辺"], ["ごまさば", "新鮮な鯖を特製だれとごまで味わう博多の名物料理。", "約800〜1,500円", "博多・中洲周辺"]],
+        kumamoto: [["馬刺し・馬肉料理", "熊本で親しまれる馬肉を刺身や料理で味わう。", "約1,500〜4,000円", "熊本城・下通周辺"], ["からし蓮根", "蓮根にからし味噌を詰めて揚げる熊本の郷土料理。", "約500〜1,000円", "城彩苑・市街地"], ["熊本ラーメン", "豚骨スープに焦がしにんにく油を合わせたご当地麺。", "約800〜1,200円", "熊本駅・市街地"]],
+        kagoshima: [["黒豚しゃぶしゃぶ", "鹿児島黒豚の甘みや旨みを楽しむ郷土料理。", "約2,000〜4,000円", "天文館・鹿児島中央駅周辺"], ["さつま揚げ", "魚のすり身を揚げた鹿児島の名産。種類や味付けの違いも楽しめます。", "約300〜1,000円", "天文館・鹿児島中央駅周辺"], ["白熊", "果物や豆をのせた練乳かき氷。鹿児島市の名物甘味。", "約700〜1,200円", "天文館周辺"]]
+      };
+
+      const additionalAttractions = {
+        kyoto: [["伏見稲荷大社", "千本鳥居で知られる神社。境内は坂道が続くため、歩きやすい靴で。"], ["金閣寺", "池に映る舎利殿と庭園を見学できます。拝観時間・料金は公式案内を確認。"], ["嵐山竹林の小径", "竹林と周辺の寺社を散策できます。混雑しやすいため朝の訪問が候補。"], ["二条城", "城郭と庭園を見学できる世界遺産。公開区域や休城日を確認。"], ["平安神宮", "大鳥居と神苑が見どころ。神苑の公開状況・拝観料は公式情報を確認。"]],
+        hokkaido: [["北海道神宮", "円山公園に隣接する神社。季節の自然と境内を散策できます。"], ["北海道大学総合博物館", "大学の研究・標本を紹介する博物館。開館日・展示案内を確認。"], ["藻岩山", "市街地を見渡せる展望地。ロープウェイの運行・料金は公式案内を確認。"], ["サッポロビール博物館", "札幌のビール産業の歴史を紹介。見学内容や試飲条件を確認。"], ["白い恋人パーク", "菓子の製造・展示を楽しめる施設。見学範囲・料金を公式案内で確認。"]],
+        okinawa: [["沖縄県立博物館・美術館", "沖縄の自然・歴史・文化を展示。展示内容・休館日・料金を確認。"], ["識名園", "琉球王家ゆかりの庭園。園内を歩いて景観を楽しめます。"], ["福州園", "中国式庭園を市街地で散策できます。開園時間・入園案内を確認。"], ["那覇市伝統工芸館", "琉球漆器など地域の工芸を紹介。体験開催・料金は要確認。"], ["泊いゆまち", "鮮魚店が集まる市場。店舗ごとに営業状況が異なるため確認。"]],
+        kanazawa: [["金沢21世紀美術館", "現代美術の展示や建築を楽しめます。展示室の開館・料金を確認。"], ["長町武家屋敷跡", "土塀や用水が残る歴史地区。街並み散策は住民の方に配慮を。"], ["妙立寺（忍者寺）", "仕掛けのある建築で知られる寺院。見学は予約条件を公式確認。"], ["鈴木大拙館", "思想家・鈴木大拙を紹介する静かな展示施設。休館日を確認。"], ["にし茶屋街", "茶屋建築が残る散策エリア。各施設の公開状況を確認。"]],
+        nagano: [["松本城", "国宝の天守と城郭を見学できます。季節の公開時間・入場料を確認。"], ["松本市美術館", "松本ゆかりの作家や企画展を鑑賞できます。展示・休館日を確認。"], ["中町通り", "蔵造りの建物や工芸店が並ぶ松本市街の散策エリア。"], ["縄手通り", "女鳥羽川沿いの商店街。店舗の営業時間は個別に確認。"], ["乗鞍高原", "高原の自然散策や滝を楽しめます。季節の道路・バス運行を確認。"]],
+        setouchi: [["屋島", "高松市街と瀬戸内海を望む展望地。交通・施設の営業状況を確認。"], ["高松市美術館", "香川ゆかりの美術や企画展を鑑賞できます。休館日・料金を確認。"], ["豊島", "瀬戸内の島と美術施設を巡る候補。船便・施設予約を事前確認。"], ["小豆島", "海岸景観や島の文化を楽しめます。島内の移動と船便を計画。"], ["女木島", "高松港から訪ねられる島。船便や施設の営業日を確認。"]],
+        nikko: [["田母沢御用邸記念公園", "歴史的建物と庭園を見学できます。公開範囲・入園料を確認。"], ["日光田母沢植物園", "季節の植物と園路を楽しめます。開園期間・料金を確認。"], ["霧降の滝", "自然の中の展望地。遊歩道やバスの運行情報を確認。"], ["湯滝", "奥日光の滝を間近に眺められる景勝地。季節・道路情報を確認。"], ["戦場ヶ原", "湿原の木道を歩ける自然エリア。天候・歩道状況を確認。"]],
+        nagasaki: [["長崎原爆資料館", "被爆の歴史と平和について学ぶ施設。開館・入館案内を確認。"], ["平和公園", "平和祈念像などがある公園。周辺施設と合わせて訪問できます。"], ["眼鏡橋", "中島川に架かる石橋と周辺の街並みを散策できます。"], ["長崎歴史文化博物館", "長崎の歴史や文化を紹介する展示施設。開館日・料金を確認。"], ["長崎孔子廟", "中国文化を伝える施設。展示・開館日・入館料を確認。"]],
+        aomori: [["三内丸山遺跡", "縄文時代の遺跡と展示を見学できます。開館日・ガイド情報を確認。"], ["青森県観光物産館アスパム", "青森駅近くの観光・物産施設。展望・店舗の営業状況を確認。"], ["浅虫水族館", "青森の海や生き物を紹介する水族館。営業時間・料金を確認。"], ["A-FACTORY", "青森駅近くの物産・飲食施設。店舗ごとの営業状況を確認。"], ["弘前公園", "城跡と桜で知られる公園。青森市からの移動時間を含めて計画。"]],
+        matsushima: [["鹽竈神社", "塩竈の高台にある神社。松島周辺と組み合わせる際は移動時間を確認。"], ["石ノ森萬画館", "石巻の漫画文化を紹介する施設。松島からの移動・開館日を確認。"], ["仙台城跡", "城跡から市街地を望める場所。仙台市内への移動を含めて計画。"], ["福浦島", "松島海岸から橋を渡って散策できる島。開放状況や歩道を確認。"], ["松島さかな市場", "海産物や食事を楽しめる施設。営業・メニューを訪問前に確認。"]],
+        tokyo: [["皇居東御苑", "皇居の一部を公開する庭園。公開日・入園案内を公式情報で確認。"], ["明治神宮", "都心の森と社殿を訪ねられます。参拝時間・行事を確認。"], ["東京スカイツリー", "展望台や商業施設を楽しめます。日時指定券・営業時間を確認。"], ["お台場海浜公園", "湾岸の景色を楽しめる公園。イベントや交通状況を確認。"], ["東京都庁展望室", "都心の眺望を楽しめる展望施設。開室日・時間を公式確認。"]],
+        hakone: [["箱根ガラスの森美術館", "ガラス工芸の展示と庭園を楽しめます。営業日・入館料を確認。"], ["ポーラ美術館", "森の中の美術館で企画展を鑑賞できます。展示・アクセスを確認。"], ["岡田美術館", "東洋美術の展示と庭園を楽しめます。開館・料金・撮影条件を確認。"], ["箱根関所", "街道と関所の歴史を伝える施設。公開時間・入場料を確認。"], ["箱根湿生花園", "湿原植物を観察できる季節営業の施設。開園期間を確認。"]],
+        osaka: [["海遊館", "太平洋の生き物を展示する水族館。日時指定・料金を公式確認。"], ["四天王寺", "歴史ある寺院の境内や伽藍を見学できます。拝観案内を確認。"], ["住吉大社", "大阪を代表する神社。参拝時間や行事を確認。"], ["梅田スカイビル 空中庭園展望台", "大阪市街を一望できる展望施設。営業時間・料金を確認。"], ["大阪市立美術館", "天王寺公園内の美術館。展示・休館情報を確認。"]],
+        hiroshima: [["縮景園", "池泉回遊式庭園を散策できます。季節の開園時間・入園料を確認。"], ["広島城", "広島の歴史を紹介する城郭・展示施設。公開状況を確認。"], ["おりづるタワー", "平和記念公園近くの展望施設。入館料・営業時間を確認。"], ["宮島水族館", "瀬戸内の生き物を展示する水族館。フェリー・開館情報を確認。"], ["大聖院", "宮島にある寺院。参拝時は境内の案内に従ってください。"]],
+        matsuyama: [["石手寺", "四国八十八箇所の札所。境内の参拝と建築を楽しめます。"], ["子規記念博物館", "正岡子規と松山の文学・歴史を紹介。展示・休館日を確認。"], ["萬翠荘", "大正期の洋館を見学できます。公開範囲・入館案内を確認。"], ["道後公園（湯築城跡）", "城跡と公園を散策できます。展示施設の開館状況を確認。"], ["伊佐爾波神社", "道後の高台にある神社。参拝時は階段など足元に注意。"]],
+        fukuoka: [["福岡タワー", "海沿いの展望施設。営業時間・料金を公式案内で確認。"], ["福岡市博物館", "福岡の歴史や文化を展示。展示替え・休館日を確認。"], ["東長寺", "博多旧市街の寺院。参拝可能な範囲や行事を確認。"], ["太宰府天満宮", "福岡市外の歴史ある神社。改修・参拝案内と移動時間を確認。"], ["福岡アジア美術館", "アジアの近現代美術を紹介。企画展・開館日を確認。"]],
+        kumamoto: [["熊本博物館", "熊本の自然・歴史を紹介する展示施設。開館日・料金を確認。"], ["水前寺江津湖公園", "水辺の自然と公園を楽しめます。天候や園内案内を確認。"], ["桜の馬場 城彩苑", "熊本城そばの食・歴史施設。店舗・展示の営業を確認。"], ["阿蘇神社", "阿蘇地域の歴史ある神社。熊本市からの移動を計画。"], ["阿蘇火山博物館", "阿蘇の火山や自然を紹介。道路・火山情報と開館日を確認。"]],
+        kagoshima: [["いおワールドかごしま水族館", "鹿児島の海の生き物を展示。営業日・料金を確認。"], ["城山展望台", "鹿児島市街と桜島を望む展望地。交通・天候を確認。"], ["桜島ビジターセンター", "桜島の火山・自然を紹介する施設。開館時間を確認。"], ["維新ふるさと館", "幕末・明治維新期の歴史を紹介。展示・料金を確認。"], ["知覧武家屋敷庭園", "武家屋敷と庭園を見学できます。鹿児島市内からの移動時間を確認。"]]
+      };
+
+      const grid = document.getElementById("destinationGrid");
+      const destinationCenters = {
+        kyoto: [35.0116, 135.7681], hokkaido: [43.0618, 141.3545], okinawa: [26.2124, 127.6809],
+        kanazawa: [36.5613, 136.6562], nagano: [36.238, 137.972], setouchi: [34.3428, 134.0466],
+        nikko: [36.75, 139.61], nagasaki: [32.7503, 129.8777], aomori: [40.829, 140.734],
+        matsushima: [38.367, 141.061], tokyo: [35.6804, 139.769], hakone: [35.232, 139.107],
+        osaka: [34.6937, 135.5023], hiroshima: [34.3853, 132.4553], matsuyama: [33.8392, 132.7657],
+        fukuoka: [33.5902, 130.4017], kumamoto: [32.8031, 130.7079], kagoshima: [31.5966, 130.5571]
+      };
+      const guideDataByPlace = new Map();
+      const guideRequests = new Map();
+      let guidePhotoScrollHandler = null;
+      const editedPlanKeys = new Set();
+      const areaSelect = document.getElementById("areaSelect");
+      const moodSelect = document.getElementById("moodSelect");
+      const budgetSelect = document.getElementById("budgetSelect");
+      const daysSelect = document.getElementById("daysSelect");
+      const transportSelect = document.getElementById("transportSelect");
+      const companionSelect = document.getElementById("companionSelect");
+      const resultCount = document.getElementById("resultCount");
+      const resultsTitle = document.getElementById("resultsTitle");
+      const savedToggle = document.getElementById("savedToggle");
+      const savedCount = document.getElementById("savedCount");
+      const savedNotice = document.getElementById("savedNotice");
+      const matchSummary = document.getElementById("matchSummary");
+      const itineraryPlans = new Map();
+      let activeGuideFilter = "all";
+      let selectedTripDays = 2;
+      let saved = loadSaved();
+      let activeMood = "all";
+      let activeArea = "all";
+      let savedOnly = false;
+
+      function loadSaved() {
+        try {
+          const value = JSON.parse(localStorage.getItem("tabi.note.saved") || "[]");
+          if (!Array.isArray(value) || value.some(id => typeof id !== "string")) {
+            throw new Error("保存データの形式が正しくありません。");
+          }
+          const knownIds = new Set(destinations.map(place => place.id));
+          return new Set(value.filter(id => knownIds.has(id)));
+        } catch (error) {
+          document.getElementById("savedNotice").textContent = "お気に入りを読み込めませんでした。ブラウザーの保存領域を確認してください。";
+          console.error("お気に入りの読み込みに失敗しました。", error);
+          return new Set();
+        }
+      }
+
+      function saveSaved() {
+        try {
+          localStorage.setItem("tabi.note.saved", JSON.stringify([...saved]));
+          savedNotice.textContent = "お気に入りをこのブラウザーに保存しました。";
+        } catch (error) {
+          savedNotice.textContent = "お気に入りを保存できませんでした。ブラウザーの保存領域を確認してください。";
+          console.error("お気に入りの保存に失敗しました。", error);
+        }
+      }
+
+      function parseAmount(amount) {
+        const values = [...amount.replace(/,/g, "").matchAll(/(\d+(?:\.\d+)?)\s*(万)?/g)]
+          .map(match => Number(match[1]) * (match[2] ? 10000 : 1));
+        if (!values.length) return 0;
+        const midpoint = values.length > 1 ? (values[0] + values[1]) / 2 : values[0];
+        return Math.round(midpoint / 500) * 500;
+      }
+
+      function getMatchScore(place) {
+        const profile = tripProfiles[place.id];
+        let score = 0;
+        if (budgetSelect.value !== "all" && parseAmount(place.budget) <= Number(budgetSelect.value)) score += 1;
+        if (daysSelect.value !== "all" &&
+            (profile.days.includes(daysSelect.value) || daysSelect.value === "4" && profile.days.includes("3"))) score += 1;
+        if (transportSelect.value !== "all" && profile.transports.includes(transportSelect.value)) score += 1;
+        if (companionSelect.value !== "all" && profile.companions.includes(companionSelect.value)) score += 1;
+        return score;
+      }
+
+      function getVisibleDestinations() {
+        const places = destinations.filter(place =>
+          (activeArea === "all" || place.area === activeArea) &&
+          (activeMood === "all" || place.mood.includes(activeMood)) &&
+          (!savedOnly || saved.has(place.id))
+        );
+        if (!savedOnly) places.sort((a, b) => getMatchScore(b) - getMatchScore(a));
+        return places;
+      }
+
+      function getDestinationPhotoQuery(place) {
+        return getSpotPhotoQuery(place.photoQuery || place.spots[0][0]);
+      }
+
+      function getSpotPhotoQuery(name) {
+        const parts = String(name).split(/[・、]/).map(part => part.trim()).filter(Boolean);
+        return parts.find(part => /寺|神社|市場|公園|城|館|園|塔|橋|美術館|博物館|温泉|展望台/.test(part)) || parts[0] || String(name).trim();
+      }
+
+      function getSpotPhotoLocation(place, area) {
+        return [...new Set([area, placeArea(place), "日本"].filter(Boolean))].join(" ");
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function getPlanKey(place, days) {
+        return `${place.id}:${days}`;
+      }
+
+      function makeGuideEntry(category, name, description, options) {
+        return {
+          category,
+          name,
+          description,
+          highlight: options.highlight || "訪問前に現地案内をご確認ください。",
+          fee: options.fee || "料金情報なし。施設・店舗の公式情報をご確認ください。",
+          minutes: options.minutes || 60,
+          area: options.area || placeArea(options.place),
+          photoQuery: getSpotPhotoQuery(options.photoQuery || name),
+          mapUrl: options.mapUrl || (category === "food" || category === "cafe"
+            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${placeArea(options.place)}`)}`
+            : `https://www.openstreetmap.org/search?query=${encodeURIComponent(name)}`),
+          source: "curated"
+        };
+      }
+
+      function placeArea(place) {
+        return place.location.split(" · ")[0];
+      }
+
+      function getBaseGuide(place) {
+        const profile = tripProfiles[place.id];
+        const entries = {
+          attraction: [
+            ...place.spots.map(([name, description], index) => makeGuideEntry("attraction", name, description, {
+              place, highlight: place.tags[index % place.tags.length], minutes: profile.stays[index] || 60
+            })),
+            ...additionalAttractions[place.id].map(([name, description], index) => makeGuideEntry("attraction", name, description, {
+              place, highlight: place.tags[index % place.tags.length], minutes: 60
+            }))
+          ],
+          food: regionalFoods[place.id].map(([name, description, price, area]) => makeGuideEntry("food", name, description, {
+            place, highlight: "地元の味を楽しみたい人におすすめ", fee: `価格目安：${price}（店舗・時期により異なります）`,
+            area, minutes: 60,
+            mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${area} ${placeArea(place)}`)}`
+          })),
+          cafe: [],
+          experience: profile.experiences.map((description, index) => makeGuideEntry("experience", `${placeArea(place)}の体験候補 ${index + 1}`, description, {
+            place, highlight: place.tags[index % place.tags.length], minutes: 90
+          })),
+          photo: profile.photos.map((description, index) => makeGuideEntry("photo", description, `${description}で景色を楽しめます。撮影可能範囲や周囲の方への配慮をお願いします。`, {
+            place, highlight: "撮影マナーと現地案内をご確認ください。", minutes: 30, photoQuery: place.spots[index % place.spots.length][0]
+          }))
+        };
+        entries.experience.push(makeGuideEntry("experience", `${placeArea(place)}の街・自然散策`, place.detail, {
+          place, highlight: place.tags[0], minutes: 90
+        }));
+        return addAttractionPhotoSpots(place, entries);
+      }
+
+      function addAttractionPhotoSpots(place, entries) {
+        const generated = entries.attraction.slice(0, 3).map(entry => makeGuideEntry("photo", entry.name, `${entry.name}の周辺で景色を楽しめます。現地の撮影案内に従ってください。`, {
+          place, highlight: entry.highlight, minutes: 30, photoQuery: entry.photoQuery, mapUrl: entry.mapUrl
+        }));
+        entries.photo = [...new Map([...entries.photo, ...generated].map(entry => [entry.name, entry])).values()].slice(0, 5);
+        return entries;
+      }
+
+      function getOsmAddress(tags, place) {
+        const full = tags["addr:full"];
+        if (full) return full;
+        const street = [tags["addr:city"], tags["addr:suburb"], tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join("");
+        return street || `${placeArea(place)}周辺（詳細住所の登録なし）`;
+      }
+
+      function distanceFromCenter(element, center) {
+        const latitude = element.lat || (element.center && element.center.lat);
+        const longitude = element.lon || (element.center && element.center.lon);
+        if (latitude === undefined || longitude === undefined) return Number.MAX_VALUE;
+        return Math.hypot(latitude - center[0], longitude - center[1]);
+      }
+
+      function normalizeOsmElement(element, category, place, center) {
+        const tags = element.tags || {};
+        const latitude = element.lat || (element.center && element.center.lat);
+        const longitude = element.lon || (element.center && element.center.lon);
+        const categoryLabel = category === "attraction" ? "観光施設" : category === "cafe" ? "カフェ" : "飲食店";
+        const cuisine = tags.cuisine ? `登録情報：${tags.cuisine}。` : "";
+        const description = tags.description || `${categoryLabel}として地図に登録されています。${cuisine}提供内容や営業状況は訪問前に各施設へご確認ください。`;
+        const mapUrl = latitude !== undefined && longitude !== undefined
+          ? `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`
+          : "";
+        return {
+          category,
+          name: tags.name,
+          description,
+          highlight: tags.cuisine || tags.tourism || tags.historic || categoryLabel,
+          fee: tags.fee ? `地図登録の料金情報：${tags.fee}` : "料金情報の登録なし。公式案内をご確認ください。",
+          minutes: category === "cafe" ? 45 : category === "food" ? 60 : 60,
+          area: getOsmAddress(tags, place),
+          photoQuery: tags.name,
+          mapUrl,
+          source: "osm",
+          distance: distanceFromCenter(element, center)
+        };
+      }
+
+      function isNationwideChain(name) {
+        return /すき家|吉野家|松屋|なか卯|ガスト|サイゼリヤ|マクドナルド|ケンタッキー|モスバーガー|ロッテリア|日高屋|大戸屋|ココイチ|CoCo壱|くら寿司|スシロー|はま寿司|かっぱ寿司|餃子の王将/.test(name);
+      }
+
+      async       function getNearbyGuide(place) {
+        if (guideRequests.has(place.id)) return guideRequests.get(place.id);
+        const request = (async () => {
+          const center = destinationCenters[place.id];
+          const query = `[out:json][timeout:25];(nwr["name"]["tourism"~"^(attraction|museum|viewpoint|zoo|aquarium)$"](around:10000,${center[0]},${center[1]}););out center 80;(nwr["name"]["amenity"~"^(restaurant|fast_food)$"](around:3500,${center[0]},${center[1]}););out center 50;(nwr["name"]["amenity"="cafe"](around:3500,${center[0]},${center[1]}););out center 30;`;
+          const response = await fetch(`https://overpass-api.de/api/interpreter?${new URLSearchParams({ data: query })}`);
+          if (!response.ok) throw new Error(`OpenStreetMap query failed: ${response.status}`);
+          const data = await response.json();
+          const grouped = { attraction: [], food: [], cafe: [] };
+          (data.elements || []).forEach(element => {
+            const tags = element.tags || {};
+            let category = "attraction";
+            if (tags.amenity === "cafe") category = "cafe";
+            else if (tags.amenity === "restaurant" || tags.amenity === "fast_food") category = "food";
+            if (tags.name && !(category === "food" && isNationwideChain(tags.name))) {
+              grouped[category].push(normalizeOsmElement(element, category, place, center));
+            }
+          });
+          Object.keys(grouped).forEach(category => {
+            const unique = [...new Map(grouped[category].map(item => [item.name, item])).values()];
+            const limits = { attraction: 12, food: 8, cafe: 5 };
+            grouped[category] = unique.sort((a, b) =>
+              Number(Boolean(b.highlight && b.highlight !== "飲食店")) - Number(Boolean(a.highlight && a.highlight !== "飲食店")) ||
+              a.distance - b.distance
+            ).slice(0, limits[category]);
+          });
+          return grouped;
+        })();
+        guideRequests.set(place.id, request);
+        try {
+          return await request;
+        } catch (error) {
+          guideRequests.delete(place.id);
+          throw error;
+        }
+      }
+
+      function mergeGuide(place, nearby) {
+        const entries = getBaseGuide(place);
+        ["attraction", "food", "cafe"].forEach(category => {
+          if (!nearby[category].length) return;
+          const staticEntries = entries[category];
+          const byName = new Map([...staticEntries, ...nearby[category]].map(entry => [entry.name, entry]));
+          entries[category] = [...byName.values()].slice(0, category === "attraction" ? 12 : category === "food" ? 8 : 5);
+        });
+        return addAttractionPhotoSpots(place, entries);
+      }
+
+      function renderGuide(place) {
+        const entries = guideDataByPlace.get(place.id) || getBaseGuide(place);
+        const selected = activeGuideFilter === "all"
+          ? Object.values(entries).flat()
+          : entries[activeGuideFilter] || [];
+        const guideList = document.getElementById("guideList");
+        guideList.innerHTML = selected.length ? selected.map((entry, index) => `
+          <article class="guide-card" data-guide-photo="${escapeHtml(entry.photoQuery)}" data-guide-location="${escapeHtml(getSpotPhotoLocation(place, entry.area))}" data-guide-index="${index}">
+            <div class="guide-photo-wrap photo-placeholder">
+              <img class="guide-photo" alt="${escapeHtml(entry.name)}の写真" hidden>
+              <span class="guide-photo-status">写真準備中</span>
+            </div>
+            <div class="guide-card-copy">
+              <h4>${escapeHtml(entry.name)}</h4>
+              <p>${escapeHtml(entry.description)}</p>
+              <div class="guide-card-meta">
+                <span>おすすめ：${escapeHtml(entry.highlight)}</span>
+                <span>料金目安：${escapeHtml(entry.fee)}</span>
+                <span>所要時間目安：約${entry.minutes}分</span>
+                <span>住所・エリア：${escapeHtml(entry.area)}</span>
+              </div>
+              <div class="guide-links">
+                ${entry.mapUrl ? `<a href="${escapeHtml(entry.mapUrl)}" target="_blank" rel="noopener noreferrer">${entry.source === "osm" ? "地図・登録情報" : entry.category === "food" || entry.category === "cafe" ? "周辺のお店を検索" : "地図で場所を確認"}</a>` : ""}
+                <a class="guide-photo-credit" target="_blank" rel="noopener noreferrer" hidden></a>
+              </div>
+            </div>
+          </article>`).join("")           : `<p class="guide-source-note">このジャンルの登録情報を取得できませんでした。存在未確認の店舗は表示していません。<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeGuideFilter} ${placeArea(place)}`)}" target="_blank" rel="noopener noreferrer">地図サービスで近隣情報を確認</a></p>`;
+        document.querySelectorAll(".guide-filter").forEach(button => {
+          const active = button.dataset.guideFilter === activeGuideFilter;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        loadGuidePhotos(place);
+      }
+
+      function getCostEstimate(place) {
+        const amounts = place.breakdown.map(([label, amount]) => [label, parseAmount(amount)]);
+        const categories = { "交通費": 0, "宿泊費": 0, "食事代": 0, "観光費用": 0 };
+        amounts.forEach(([label, amount]) => {
+          if (label.includes("宿泊")) categories["宿泊費"] += amount;
+          else if (label.includes("食事")) categories["食事代"] += amount;
+          else if (label.includes("施設")) {
+            categories["交通費"] += Math.round(amount / 1000) * 500;
+            categories["観光費用"] += Math.round(amount / 1000) * 500;
+          }
+          else categories["交通費"] += amount;
+        });
+        if (!categories["観光費用"]) categories["観光費用"] = 5000;
+        return categories;
+      }
+
+      function calculateTripTotal() {
+        const inputs = [...document.querySelectorAll("[data-cost]")];
+        const total = inputs.reduce((sum, input) => sum + Math.max(0, Number(input.value) || 0), 0);
+        const output = document.getElementById("costTotal");
+        if (output) output.textContent = `${total.toLocaleString("ja-JP")}円`;
+      }
+
+      function createInitialPlan(place, days) {
+        days = Math.max(1, Number(days) || 2);
+        const profile = tripProfiles[place.id];
+        const attractions = (guideDataByPlace.get(place.id) || getBaseGuide(place)).attraction;
+        const plans = [];
+        const maximumStops = Math.min(attractions.length, days * 3);
+        let nextAttraction = 0;
+        for (let day = 1; day <= days; day += 1) {
+          const daysRemaining = days - day + 1;
+          const stopsToday = Math.min(3, Math.ceil((maximumStops - nextAttraction) / daysRemaining));
+          for (let index = 0; index < stopsToday; index += 1) {
+            const attraction = attractions[nextAttraction];
+            if (!attraction) break;
+            plans.push({
+              day,
+              name: attraction.name,
+              activity: attraction.description,
+              stay: attraction.minutes || 60,
+              travel: profile.travel[nextAttraction % profile.travel.length] || 30
+            });
+            nextAttraction += 1;
+          }
+          if (!plans.some(stop => stop.day === day)) {
+            plans.push({
+              day,
+              name: day === days ? "帰路の準備・宿泊地周辺" : "自由時間・宿泊地周辺を散策",
+              activity: "観光地を詰め込まず、休憩や移動、近隣の散策に充てる時間です。訪問先は現地の案内からお選びください。",
+              stay: 60,
+              travel: 20,
+              flexible: true
+            });
+          }
+        }
+        return plans;
+      }
+
+      function ensurePlan(place, days) {
+        const key = getPlanKey(place, days);
+        if (!itineraryPlans.has(key)) itineraryPlans.set(key, createInitialPlan(place, days));
+        return key;
+      }
+
+      function getMealSuggestions(place, category, day) {
+        const entries = (guideDataByPlace.get(place.id) || getBaseGuide(place))[category]
+          .filter(entry => entry.source === "curated");
+        return entries[(day - 1) % entries.length] || entries[0];
+      }
+
+      function renderItinerary(place) {
+        const key = ensurePlan(place, selectedTripDays);
+        const plans = itineraryPlans.get(key);
+        const groups = Array.from({ length: selectedTripDays }, (_, index) => {
+          const day = index + 1;
+          return { day, stops: plans.filter(stop => stop.day === day) };
+        });
+        document.getElementById("dialogItinerary").innerHTML = groups.map(group => `
+            <section class="itinerary-day-group">
+              <h4 class="itinerary-day-title">${group.day}日目</h4>
+              <p class="day-meals">昼食候補：${(() => {
+                const meal = getMealSuggestions(place, "food", group.day);
+                return `<a href="${escapeHtml(meal.mapUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meal.name)}</a>`;
+              })()}<br>${group.day === selectedTripDays ? "夕食候補：帰路・帰宅後（必要に応じて駅や空港で）" : `夕食候補：${(() => {
+                const meal = getMealSuggestions(place, "food", group.day + 1);
+                return `<a href="${escapeHtml(meal.mapUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meal.name)}</a>`;
+              })()}`}</p>
+              ${group.stops.map((stop, index) => {
+                const minutesFromStart = group.stops.slice(0, index).reduce((sum, item) => sum + item.stay + item.travel, 0);
+                const startMinutes = 9 * 60 + minutesFromStart;
+                const clock = `${String(Math.floor(startMinutes / 60) % 24).padStart(2, "0")}:${String(startMinutes % 60).padStart(2, "0")}`;
+                const originalIndex = plans.indexOf(stop);
+                return `<article class="itinerary-stop">
+                  <span class="stop-time">${clock}</span>
+                  <div class="stop-main">
+                    <span class="stop-name">${escapeHtml(stop.name)}</span>
+                    <p class="stop-activity">${escapeHtml(stop.activity)}</p>
+                    <div class="stop-settings">
+                      <label>滞在 <input class="stop-number" type="number" min="10" max="480" step="10" value="${stop.stay}" data-stop-setting="stay" data-stop-index="${originalIndex}" aria-label="${escapeHtml(stop.name)}の滞在時間（分）">分</label>
+                      <label>次への移動 <input class="stop-number" type="number" min="0" max="360" step="5" value="${stop.travel}" data-stop-setting="travel" data-stop-index="${originalIndex}" aria-label="${escapeHtml(stop.name)}から次への移動時間（分）">分</label>
+                    </div>
+                  </div>
+                  <div class="stop-actions">
+                    <button class="icon-button" type="button" data-plan-move="${originalIndex}" data-direction="-1" aria-label="上へ移動" ${index === 0 ? "disabled" : ""}>↑</button>
+                    <button class="icon-button" type="button" data-plan-move="${originalIndex}" data-direction="1" aria-label="下へ移動" ${index === group.stops.length - 1 ? "disabled" : ""}>↓</button>
+                    <button class="icon-button" type="button" data-plan-remove="${originalIndex}" aria-label="行程から削除">×</button>
+                  </div>
+                </article>`;
+              }).join("")}
+              ${group.day === selectedTripDays ? (() => {
+                const minutesFromStart = group.stops.reduce((sum, stop) => sum + stop.stay + stop.travel, 0);
+                const startMinutes = 9 * 60 + minutesFromStart;
+                const clock = `${String(Math.floor(startMinutes / 60) % 24).padStart(2, "0")}:${String(startMinutes % 60).padStart(2, "0")}`;
+                return `<article class="itinerary-stop return-stop"><span class="stop-time">${clock}</span><div class="stop-main"><span class="stop-name">帰路（駅・空港へ）</span><p class="stop-activity">最終日は昼食後を目安に観光を切り上げ、荷物の受け取りと駅・空港への移動時間を確保します。出発時刻・交通状況に合わせて余裕を持って調整してください。</p><div class="stop-settings"><span>帰路移動：約60分（目安・変更可）</span></div></div></article>`;
+              })() : ""}
+            </section>`).join("")
+      }
+
+      function renderCostEditor(place) {
+        const costs = getCostEstimate(place);
+        const breakdown = document.getElementById("dialogBreakdown");
+        breakdown.innerHTML = `${Object.entries(costs).map(([label, amount]) => `
+          <label class="cost-row"><span>${label}</span><span class="cost-input-wrap"><input class="cost-input" type="number" min="0" max="9999999" step="500" value="${amount}" data-cost="${label}" aria-label="${label}の計画費用">円</span></label>
+        `).join("")}<div class="cost-total"><strong>合計（自動計算）</strong><strong id="costTotal">0円</strong></div>`;
+        calculateTripTotal();
+      }
+
+      function render() {
+        const places = getVisibleDestinations();
+        resultCount.textContent = `${places.length} destinations`;
+        savedCount.textContent = saved.size;
+        savedToggle.classList.toggle("active", savedOnly);
+        savedToggle.setAttribute("aria-pressed", String(savedOnly));
+        resultsTitle.textContent = savedOnly ? "保存した旅先" : activeArea === "all" && activeMood === "all" ? "今、行きたい旅先" : "あなたにおすすめの旅先";
+        const selectedConditions = [
+          budgetSelect.value === "all" ? "" : `予算 ${Number(budgetSelect.value) / 10000}万円以内`,
+          daysSelect.value === "all" ? "" : ({ "1": "日帰り", "2": "1泊2日", "3": "2泊3日", "4": "3泊4日" })[daysSelect.value],
+          transportSelect.value === "all" ? "" : ({ train: "鉄道", plane: "飛行機", car: "車", ferry: "船", bus: "バス" })[transportSelect.value],
+          companionSelect.value === "all" ? "" : ({ solo: "ひとり", partner: "パートナー", friends: "友人", family: "家族" })[companionSelect.value]
+        ].filter(Boolean);
+        matchSummary.textContent = selectedConditions.length && !savedOnly
+          ? `選択条件：${selectedConditions.join("・")} ／ 条件に合う度合いの高い旅先から表示しています。費用・移動・所要日数は計画用の目安です。`
+          : "";
+
+        if (!places.length) {
+          grid.innerHTML = `<div class="empty-state"><strong>旅先が見つかりませんでした</strong>${savedOnly ? "気になる旅先の♡を押すと、ここに保存されます。" : "エリアや気分を変えて、もう一度探してみてください。"}</div>`;
+          return;
+        }
+
+        grid.innerHTML = places.map(place => `
+          <article class="card">
+            <div class="card-image" data-image-query="${escapeHtml(getDestinationPhotoQuery(place))}" data-image-location="${escapeHtml(placeArea(place) + " 日本")}">
+              <img class="destination-photo" alt="${getDestinationPhotoQuery(place)}の写真" loading="lazy" hidden>
+              <span class="card-image-status" aria-live="polite">写真準備中</span>
+              <a class="card-photo-credit" target="_blank" rel="noopener noreferrer" hidden></a>
+              <span class="area-badge">${place.area}</span>
+              <button class="favorite${saved.has(place.id) ? " saved" : ""}" type="button" data-favorite="${place.id}" aria-label="${saved.has(place.id) ? "保存を解除" : "旅先を保存"}" aria-pressed="${saved.has(place.id)}">${saved.has(place.id) ? "♥" : "♡"}</button>
+            </div>
+            <div class="card-body">
+              <p class="card-location">${place.location}</p>
+              <h3 class="card-title">${place.title}</h3>
+              ${selectedConditions.length && !savedOnly ? `<span class="match-badge">条件一致 ${getMatchScore(place)} / ${selectedConditions.length}</span>` : ""}
+              <p class="card-description">${place.description}</p>
+              <p class="budget-line"><span class="budget-label">1名の旅費目安</span><span class="budget-value">${place.budget}</span></p>
+              <div class="tag-row">${place.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+              <div class="card-footer">
+                <span class="season">おすすめ：${place.season}</span>
+                <button class="detail-button" type="button" data-detail="${place.id}">旅のヒントを見る　↗</button>
+              </div>
+            </div>
+          </article>`).join("");
+        loadDestinationPhotos();
+      }
+
+      document.getElementById("searchForm").addEventListener("submit", event => {
+        event.preventDefault();
+        activeArea = areaSelect.value;
+        activeMood = moodSelect.value;
+        selectedTripDays = daysSelect.value === "all" ? 2 : Number(daysSelect.value);
+        savedOnly = false;
+        document.querySelectorAll(".mood-chip").forEach(chip => {
+          const active = chip.dataset.mood === activeMood;
+          chip.classList.toggle("active", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+        render();
+        document.getElementById("destinations").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.querySelector(".mood-row").addEventListener("click", event => {
+        const chip = event.target.closest(".mood-chip");
+        if (!chip) return;
+        activeMood = chip.dataset.mood;
+        moodSelect.value = activeMood;
+        savedOnly = false;
+        document.querySelectorAll(".mood-chip").forEach(item => {
+          const active = item === chip;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+        render();
+      });
+
+      grid.addEventListener("click", event => {
+        const favoriteButton = event.target.closest("[data-favorite]");
+        if (favoriteButton) {
+          const id = favoriteButton.dataset.favorite;
+          if (saved.has(id)) saved.delete(id);
+          else saved.add(id);
+          saveSaved();
+          render();
+          return;
+        }
+        const detailButton = event.target.closest("[data-detail]");
+        if (!detailButton) return;
+        const place = destinations.find(item => item.id === detailButton.dataset.detail);
+        if (!place) return;
+        const dialogImage = document.getElementById("dialogImage");
+        dialogImage.removeAttribute("src");
+        dialogImage.hidden = true;
+        const dialogPhotoStatus = document.getElementById("dialogPhotoStatus");
+        dialogPhotoStatus.textContent = "写真準備中";
+        dialogPhotoStatus.hidden = false;
+        document.getElementById("dialogLocation").textContent = place.location;
+        document.getElementById("dialogTitle").textContent = place.title;
+        document.getElementById("dialogText").textContent = place.detail;
+        document.getElementById("dialogBudget").textContent = `旅費の目安：${place.budget}（1名）`;
+        document.getElementById("dialogAccess").textContent = place.access;
+        renderCostEditor(place);
+        document.getElementById("dialogStay").textContent = place.stay;
+        document.getElementById("dialogRainyPlan").textContent = place.rainyPlan;
+        activeGuideFilter = "all";
+        guideDataByPlace.set(place.id, getBaseGuide(place));
+        renderGuide(place);
+        document.getElementById("modelDaysSelect").value = String(selectedTripDays);
+        document.getElementById("planDay").innerHTML = Array.from({ length: selectedTripDays }, (_, index) =>
+          `<option value="${index + 1}">${index + 1}日目</option>`
+        ).join("");
+        document.getElementById("planSpot").innerHTML = getBaseGuide(place).attraction
+          .map(entry => `<option value="${escapeHtml(entry.name)}">${escapeHtml(entry.name)}</option>`).join("");
+        ensurePlan(place, selectedTripDays);
+        renderItinerary(place);
+        document.getElementById("plannerNotice").textContent = "滞在・移動時間は計画用の概算です。実際の交通状況や施設の営業時間をご確認ください。";
+        document.getElementById("dialogMeta").innerHTML = `<span>${place.time}</span><span>ベストシーズン：${place.best}</span>`;
+        dialog.dataset.destination = place.id;
+        dialog.dataset.tripDays = String(selectedTripDays);
+        dialog.showModal();
+        loadGuidePhotos(place);
+        loadDestinationHeaderPhoto(place);
+        document.getElementById("guideSource").textContent = "近隣情報をOpenStreetMapから取得しています。料金・営業状況は登録されていない場合があるため、施設の公式情報をご確認ください。";
+        getNearbyGuide(place).then(nearby => {
+          if (dialog.dataset.destination !== place.id) return;
+          guideDataByPlace.set(place.id, mergeGuide(place, nearby));
+          renderGuide(place);
+          const loadedGuide = guideDataByPlace.get(place.id);
+          document.getElementById("guideSource").innerHTML = `周辺情報：観光スポット${loadedGuide.attraction.length}件・飲食店${nearby.food.length}件・カフェ${nearby.cafe.length}件。地図データ：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>。登録数が少ないジャンルは無理に補っていません。写真の出典は各画像のリンク先、料金・営業状況は各施設の公式情報をご確認ください。`;
+          const currentPlanKey = getPlanKey(place, selectedTripDays);
+          if (!editedPlanKeys.has(currentPlanKey)) {
+            itineraryPlans.set(currentPlanKey, createInitialPlan(place, selectedTripDays));
+            renderItinerary(place);
+          }
+          document.getElementById("planSpot").innerHTML = guideDataByPlace.get(place.id).attraction
+            .map(entry => `<option value="${escapeHtml(entry.name)}">${escapeHtml(entry.name)}</option>`).join("");
+        }).catch(error => {
+          if (dialog.dataset.destination !== place.id) return;
+          const diningSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`飲食店 ${placeArea(place)}`)}`;
+          const cafeSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`カフェ ${placeArea(place)}`)}`;
+          document.getElementById("guideSource").innerHTML = `近隣情報の提供元に接続できませんでした。観光スポットは確認済み候補を表示していますが、店舗・カフェ情報は確認できるまで表示していません。<a href="${diningSearch}" target="_blank" rel="noopener noreferrer">飲食店を地図で検索</a> · <a href="${cafeSearch}" target="_blank" rel="noopener noreferrer">カフェを地図で検索</a>。各施設の公式案内で営業・料金をご確認ください。`;
+          console.error(`旅先の近隣情報を取得できませんでした: ${place.id}`, error);
+        });
+      });
+
+      savedToggle.addEventListener("click", () => {
+        savedOnly = !savedOnly;
+        render();
+        document.getElementById("destinations").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      const dialog = document.getElementById("detailDialog");
+      const spotPhotoCache = new Map();
+      const spotPhotoRecords = loadSpotPhotoRecords();
+
+      document.getElementById("dialogBreakdown").addEventListener("input", calculateTripTotal);
+
+      document.querySelector(".guide-filters").addEventListener("click", event => {
+        const button = event.target.closest("[data-guide-filter]");
+        const place = destinations.find(item => item.id === dialog.dataset.destination);
+        if (!button || !place) return;
+        activeGuideFilter = button.dataset.guideFilter;
+        renderGuide(place);
+      });
+
+      document.getElementById("modelDaysSelect").addEventListener("change", event => {
+        const place = destinations.find(item => item.id === dialog.dataset.destination);
+        if (!place) return;
+        selectedTripDays = Number(event.target.value);
+        daysSelect.value = String(selectedTripDays);
+        dialog.dataset.tripDays = String(selectedTripDays);
+        document.getElementById("planDay").innerHTML = Array.from({ length: selectedTripDays }, (_, index) =>
+          `<option value="${index + 1}">${index + 1}日目</option>`
+        ).join("");
+        const key = ensurePlan(place, selectedTripDays);
+        renderItinerary(place);
+        document.getElementById("plannerNotice").textContent = `旅行日数を${selectedTripDays}日間に変更し、${selectedTripDays}日分の行程を表示しました。`;
+      });
+
+      document.getElementById("itineraryForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const place = destinations.find(item => item.id === dialog.dataset.destination);
+        if (!place) return;
+        const key = getPlanKey(place, selectedTripDays);
+        const plans = itineraryPlans.get(key) || [];
+        const name = document.getElementById("planSpot").value;
+        const entry = (guideDataByPlace.get(place.id) || getBaseGuide(place)).attraction.find(item => item.name === name);
+        plans.push({
+          day: Number(document.getElementById("planDay").value),
+          name,
+          activity: entry ? entry.description : "立ち寄り先の案内をご確認ください。",
+          stay: Number(document.getElementById("planStay").value),
+          travel: Number(document.getElementById("planTravel").value)
+        });
+        itineraryPlans.set(key, plans);
+        editedPlanKeys.add(key);
+        renderItinerary(place);
+        document.getElementById("plannerNotice").textContent = "立ち寄り先を行程に追加しました。";
+      });
+
+      document.getElementById("dialogItinerary").addEventListener("click", event => {
+        const place = destinations.find(item => item.id === dialog.dataset.destination);
+        if (!place) return;
+        const key = getPlanKey(place, selectedTripDays);
+        const plans = itineraryPlans.get(key);
+        const removeButton = event.target.closest("[data-plan-remove]");
+        if (removeButton) {
+          const index = Number(removeButton.dataset.planRemove);
+          if (plans.filter(stop => stop.day === plans[index].day).length <= 1) {
+            document.getElementById("plannerNotice").textContent = "各日程に少なくとも1か所は残してください。";
+            return;
+          }
+          plans.splice(index, 1);
+          editedPlanKeys.add(key);
+          renderItinerary(place);
+          document.getElementById("plannerNotice").textContent = "立ち寄り先を行程から削除しました。";
+          return;
+        }
+        const moveButton = event.target.closest("[data-plan-move]");
+        if (moveButton && !moveButton.disabled) {
+          const currentIndex = Number(moveButton.dataset.planMove);
+          const sameDayIndices = plans.map((stop, index) => stop.day === plans[currentIndex].day ? index : -1).filter(index => index !== -1);
+          const dayPosition = sameDayIndices.indexOf(currentIndex);
+          const targetIndex = sameDayIndices[dayPosition + Number(moveButton.dataset.direction)];
+          if (targetIndex !== undefined) {
+            [plans[currentIndex], plans[targetIndex]] = [plans[targetIndex], plans[currentIndex]];
+            editedPlanKeys.add(key);
+            renderItinerary(place);
+            document.getElementById("plannerNotice").textContent = "行程の順番を変更しました。";
+          }
+        }
+      });
+
+      document.getElementById("dialogItinerary").addEventListener("change", event => {
+        const input = event.target.closest("[data-stop-setting]");
+        const place = destinations.find(item => item.id === dialog.dataset.destination);
+        if (!input || !place) return;
+        const key = getPlanKey(place, selectedTripDays);
+        const stop = itineraryPlans.get(key)[Number(input.dataset.stopIndex)];
+        const minimum = input.dataset.stopSetting === "stay" ? 10 : 0;
+        const maximum = input.dataset.stopSetting === "stay" ? 480 : 360;
+        stop[input.dataset.stopSetting] = Math.min(maximum, Math.max(minimum, Number(input.value) || minimum));
+        editedPlanKeys.add(key);
+        renderItinerary(place);
+        document.getElementById("plannerNotice").textContent = "行程時間を更新しました。時刻は計画用の目安です。";
+      });
+
+      function isValidSpotPhoto(photo) {
+        if (!photo || typeof photo.source !== "string" || typeof photo.url !== "string" ||
+            typeof photo.title !== "string" || typeof photo.provider !== "string") return false;
+        try {
+          const imageUrl = new URL(photo.source);
+          const pageUrl = new URL(photo.url);
+          return imageUrl.protocol === "https:" &&
+            ["upload.wikimedia.org", "thumb.wikimedia.org"].includes(imageUrl.hostname) &&
+            pageUrl.protocol === "https:" &&
+            (pageUrl.hostname === "commons.wikimedia.org" || /^[a-z-]+\.wikipedia\.org$/.test(pageUrl.hostname));
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function loadSpotPhotoRecords() {
+        try {
+          const stored = JSON.parse(localStorage.getItem("tabi.note.photos.v2") || "{}");
+          if (!stored || typeof stored !== "object" || Array.isArray(stored)) {
+            throw new Error("保存済み写真の形式が正しくありません。");
+          }
+          return new Map(Object.entries(stored)
+            .filter(([query, photo]) => query && isValidSpotPhoto(photo))
+            .slice(-80));
+        } catch (error) {
+          console.warn("保存済み写真を読み込めませんでした。", error);
+          return new Map();
+        }
+      }
+
+      function persistSpotPhoto(query, photo) {
+        if (!isValidSpotPhoto(photo)) return;
+        spotPhotoRecords.delete(query);
+        spotPhotoRecords.set(query, photo);
+        while (spotPhotoRecords.size > 80) {
+          spotPhotoRecords.delete(spotPhotoRecords.keys().next().value);
+        }
+        try {
+          const records = {};
+          spotPhotoRecords.forEach((record, key) => { records[key] = record; });
+          localStorage.setItem("tabi.note.photos.v2", JSON.stringify(records));
+        } catch (error) {
+          console.warn(`写真を保存できませんでした: ${query}`, error);
+        }
+      }
+
+      function removeSpotPhotoRecord(query, photo) {
+        spotPhotoCache.delete(query);
+        const saved = spotPhotoRecords.get(query);
+        if (!saved || saved.source !== photo.source) return;
+        spotPhotoRecords.delete(query);
+        try {
+          const records = {};
+          spotPhotoRecords.forEach((record, key) => { records[key] = record; });
+          localStorage.setItem("tabi.note.photos.v2", JSON.stringify(records));
+        } catch (error) {
+          console.warn(`利用できない写真の記録を削除できませんでした: ${query}`, error);
+        }
+      }
+
+      async function fetchPhotoApi(url) {
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+        try {
+          return await fetch(url, { signal: controller.signal });
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
+      }
+
+      async function getWikipediaPhoto(query) {
+        const params = new URLSearchParams({
+          action: "query",
+          titles: query,
+          redirects: "1",
+          prop: "pageimages|info|pageprops",
+          piprop: "thumbnail",
+          pithumbsize: "800",
+          inprop: "url",
+          format: "json",
+          origin: "*"
+        });
+        const response = await fetchPhotoApi(`https://ja.wikipedia.org/w/api.php?${params}`);
+        if (!response.ok) throw new Error(`Wikipedia image request failed: ${response.status}`);
+        const data = await response.json();
+        const pages = data.query ? Object.values(data.query.pages) : [];
+        const page = pages.find(item =>
+          item.thumbnail &&
+          item.thumbnail.source &&
+          (!item.pageprops || !item.pageprops.disambiguation)
+        );
+        const photo = page ? {
+          source: page.thumbnail.source,
+          title: page.title,
+          url: page.fullurl,
+          provider: "Wikipedia"
+        } : null;
+        return isValidSpotPhoto(photo) ? photo : null;
+      }
+
+      async function getWikipediaRestPhoto(query) {
+        const response = await fetchPhotoApi(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+        if (!response.ok) throw new Error(`Wikipedia REST image request failed: ${response.status}`);
+        const page = await response.json();
+        if (!page.thumbnail || !page.thumbnail.source || normalizePhotoText(page.title) !== normalizePhotoText(query)) return null;
+        const photo = {
+          source: page.thumbnail.source,
+          title: page.title,
+          url: page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page,
+          provider: "Wikipedia"
+        };
+        return isValidSpotPhoto(photo) ? photo : null;
+      }
+
+      function normalizePhotoText(value) {
+        return String(value).normalize("NFKC").toLocaleLowerCase()
+          .replace(/\s|_|-|‐|‑|–|—|・|、|。|\.|,|:|：|\(|\)|（|）/g, "");
+      }
+
+      const spotPhotoAliases = {
+        "清水寺": ["Kiyomizu-dera", "Kiyomizu Temple"],
+        "伏見稲荷大社": ["Fushimi Inari Taisha", "Fushimi Inari Shrine"],
+        "錦市場": ["Nishiki Market", "Nishiki Ichiba"]
+      };
+
+      async function getCommonsPhotos(query, location, excludedSources) {
+        const aliases = spotPhotoAliases[query] || [];
+        const searchQueries = [...new Set([
+          `${query} ${location}`,
+          ...aliases.map(alias => `${alias} ${location}`)
+        ])];
+        const results = await Promise.allSettled(searchQueries.map(async searchQuery => {
+          const params = new URLSearchParams({
+            action: "query",
+            generator: "search",
+            gsrsearch: searchQuery,
+            gsrnamespace: "6",
+            gsrlimit: "8",
+            prop: "imageinfo|info",
+            iiprop: "url",
+            iiurlwidth: "800",
+            inprop: "url",
+            format: "json",
+            origin: "*"
+          });
+          const response = await fetchPhotoApi(`https://commons.wikimedia.org/w/api.php?${params}`);
+          if (!response.ok) throw new Error(`Wikimedia Commons image request failed: ${response.status}`);
+          const data = await response.json();
+          const pages = data.query ? Object.values(data.query.pages) : [];
+          const normalizedNames = [query, ...aliases].map(normalizePhotoText);
+          return pages.map(page => {
+            const image = page.imageinfo && page.imageinfo[0];
+            if (!image) return null;
+            const title = page.title.replace(/^File:/, "");
+            if (!normalizedNames.some(name => name.length >= 2 && normalizePhotoText(title).includes(name))) return null;
+            const photo = {
+              source: image.thumburl || image.url,
+              title,
+              url: page.fullurl,
+              provider: "Wikimedia Commons"
+            };
+            return isValidSpotPhoto(photo) && !excludedSources.includes(photo.source) ? photo : null;
+          }).filter(Boolean);
+        }));
+        return results.flatMap(result => {
+          if (result.status === "fulfilled") return result.value;
+          console.warn(`Wikimedia Commonsの検索に失敗しました: ${query} ${location}`, result.reason);
+          return [];
+        });
+      }
+
+      async function searchSpotPhotos(query, location, excludedSources) {
+        const photos = [];
+        try {
+          const wikipediaPhoto = await getWikipediaPhoto(query);
+          if (wikipediaPhoto && !excludedSources.includes(wikipediaPhoto.source)) photos.push(wikipediaPhoto);
+        } catch (error) {
+          console.warn(`Wikipediaで写真を取得できませんでした: ${query} ${location}`, error);
+        }
+        if (photos.length) return photos;
+        try {
+          const wikipediaRestPhoto = await getWikipediaRestPhoto(query);
+          if (wikipediaRestPhoto && !excludedSources.includes(wikipediaRestPhoto.source)) photos.push(wikipediaRestPhoto);
+        } catch (error) {
+          console.warn(`Wikipedia RESTで写真を取得できませんでした: ${query} ${location}`, error);
+        }
+        if (photos.length) return photos;
+        try {
+          return await getCommonsPhotos(query, location, excludedSources);
+        } catch (error) {
+          console.error(`対象名と所在地に一致する写真を取得できませんでした: ${query} ${location}`, error);
+          return [];
+        }
+      }
+
+      function getSpotPhotoCacheKey(query, location) {
+        return `${normalizePhotoText(query)}|${normalizePhotoText(location)}`;
+      }
+
+      function getSpotPhotoCandidates(query, location) {
+        const cacheKey = getSpotPhotoCacheKey(query, location);
+        if (spotPhotoCache.has(cacheKey)) return spotPhotoCache.get(cacheKey);
+        const request = (async () => {
+          const cached = spotPhotoRecords.get(cacheKey);
+          if (cached && isValidSpotPhoto(cached)) return [cached];
+          return searchSpotPhotos(query, location, []);
+        })();
+        spotPhotoCache.set(cacheKey, request);
+        return request;
+      }
+
+      function makeNamedPhotoPlaceholder(query) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#e9efe7"/><path d="M0 350h800v100H0z" fill="#dce7d9"/><circle cx="400" cy="158" r="52" fill="#d1dfce"/><path d="M367 162h66m-33-33v66" stroke="#718970" stroke-width="8" stroke-linecap="round"/><text x="400" y="280" text-anchor="middle" fill="#315940" font-family="sans-serif" font-size="30" font-weight="700">${escapeHtml(query)}</text><text x="400" y="325" text-anchor="middle" fill="#647064" font-family="sans-serif" font-size="18">写真を取得できませんでした</text></svg>`;
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      }
+
+      function applySpotPhotos(image, query, location, candidates, options) {
+        candidates = [...candidates];
+        const { status, credit, wrapper, isCurrent } = options;
+        let nextCandidate = 0;
+        let alternativeSearchUsed = candidates.length === 0;
+        const failedSources = [];
+
+        const showNamedPhotoFallback = () => {
+          if (!isCurrent()) return;
+          image.onload = null;
+          image.onerror = null;
+          image.alt = `${query}の写真は取得できませんでした`;
+          image.src = makeNamedPhotoPlaceholder(query);
+          image.hidden = false;
+          if (wrapper) wrapper.classList.add("photo-placeholder");
+          if (credit) credit.hidden = true;
+          status.hidden = true;
+          console.warn(`対象名に一致し、表示を確認できた写真がありません: ${query}`);
+        };
+
+        const loadNextPhoto = () => {
+          if (!isCurrent()) return;
+          const candidate = candidates[nextCandidate];
+          nextCandidate += 1;
+          if (!candidate) {
+            if (alternativeSearchUsed) {
+              showNamedPhotoFallback();
+              return;
+            }
+            alternativeSearchUsed = true;
+            searchSpotPhotos(query, location, failedSources).then(alternatives => {
+              if (!isCurrent()) return;
+              const knownSources = new Set([...failedSources, ...candidates.map(photo => photo.source)]);
+              const newPhotos = alternatives.filter(photo => !knownSources.has(photo.source));
+              if (!newPhotos.length) {
+                showNamedPhotoFallback();
+                return;
+              }
+              candidates.push(...newPhotos);
+              loadNextPhoto();
+            }).catch(error => {
+              console.error(`写真の再検索に失敗しました: ${query}`, error);
+              showNamedPhotoFallback();
+            });
+            return;
+          }
+          if (!isValidSpotPhoto(candidate)) {
+            console.error(`写真URLを検証できませんでした: ${query}`, candidate);
+            failedSources.push(candidate.source);
+            loadNextPhoto();
+            return;
+          }
+          image.alt = `${query}の写真`;
+          image.onload = () => {
+            if (!isCurrent()) return;
+            if (!image.naturalWidth || !image.naturalHeight) {
+              image.onerror();
+              return;
+            }
+            image.hidden = false;
+            status.hidden = true;
+            if (wrapper) wrapper.classList.remove("photo-placeholder");
+            if (credit) {
+              credit.href = candidate.url;
+              credit.textContent = "出典";
+              credit.title = `${candidate.title}（${candidate.provider}）`;
+              credit.setAttribute("aria-label", `${candidate.title}（${candidate.provider}）の出典`);
+              credit.hidden = false;
+            }
+            persistSpotPhoto(getSpotPhotoCacheKey(query, location), candidate);
+          };
+          image.onerror = () => {
+            image.hidden = true;
+            failedSources.push(candidate.source);
+            console.error(`画像を表示できませんでした: 場所=${query} URL=${candidate.source}`);
+            removeSpotPhotoRecord(getSpotPhotoCacheKey(query, location), candidate);
+            loadNextPhoto();
+          };
+          image.hidden = false;
+          image.src = candidate.source;
+          if (credit) credit.hidden = true;
+        };
+
+        status.textContent = "写真を確認中…";
+        status.hidden = false;
+        if (!candidates.length) showNamedPhotoFallback();
+        else loadNextPhoto();
+      }
+
+      function loadGuidePhotos(place) {
+        if (guidePhotoScrollHandler) dialog.removeEventListener("scroll", guidePhotoScrollHandler);
+        const cards = [...document.querySelectorAll(".guide-card[data-guide-photo]")];
+        const loadCard = card => {
+          if (card.dataset.photoState) return;
+          card.dataset.photoState = "loading";
+          const query = card.dataset.guidePhoto;
+          const location = card.dataset.guideLocation;
+          const status = card.querySelector(".guide-photo-status");
+          const image = card.querySelector(".guide-photo");
+          const credit = card.querySelector(".guide-photo-credit");
+          status.textContent = "写真を確認中…";
+          getSpotPhotoCandidates(query, location).then(candidates => {
+            if (dialog.dataset.destination !== place.id || !card.isConnected) return;
+            applySpotPhotos(image, query, location, candidates, {
+              status, credit, wrapper: card.querySelector(".guide-photo-wrap"),
+              isCurrent: () => dialog.dataset.destination === place.id && card.isConnected
+            });
+          }).catch(error => {
+            if (dialog.dataset.destination !== place.id || !card.isConnected) return;
+            console.error(`旅先ガイドの写真を読み込めませんでした: ${query}`, error);
+            applySpotPhotos(image, query, location, [], {
+              status, credit, wrapper: card.querySelector(".guide-photo-wrap"),
+              isCurrent: () => dialog.dataset.destination === place.id && card.isConnected
+            });
+          });
+        };
+        guidePhotoScrollHandler = () => {
+          if (!dialog.open || dialog.dataset.destination !== place.id) return;
+          const dialogBounds = dialog.getBoundingClientRect();
+          cards.forEach(card => {
+            if (card.dataset.photoState) return;
+            const cardBounds = card.getBoundingClientRect();
+            if (cardBounds.bottom >= dialogBounds.top - 300 &&
+                cardBounds.top <= dialogBounds.bottom + 300) loadCard(card);
+          });
+        };
+        dialog.addEventListener("scroll", guidePhotoScrollHandler);
+        guidePhotoScrollHandler();
+      }
+
+      function loadDestinationHeaderPhoto(place) {
+        const query = getDestinationPhotoQuery(place);
+        const location = `${placeArea(place)} 日本`;
+        const status = document.getElementById("dialogPhotoStatus");
+        status.textContent = "写真を確認中…";
+
+        getSpotPhotoCandidates(query, location).then(candidates => {
+          if (dialog.dataset.destination !== place.id) return;
+          const image = document.getElementById("dialogImage");
+          applySpotPhotos(image, query, location, candidates, {
+            status, isCurrent: () => dialog.dataset.destination === place.id
+          });
+        }).catch(error => {
+          if (dialog.dataset.destination !== place.id) return;
+          console.error(`旅先の写真を読み込めませんでした: ${query}`, error);
+          applySpotPhotos(document.getElementById("dialogImage"), query, location, [], {
+            status, isCurrent: () => dialog.dataset.destination === place.id
+          });
+        });
+      }
+
+      function loadDestinationPhotos() {
+        const containers = document.querySelectorAll(".card-image[data-image-query]");
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            const container = entry.target;
+            const query = container.dataset.imageQuery;
+            const location = container.dataset.imageLocation;
+            const image = container.querySelector(".destination-photo");
+            const status = container.querySelector(".card-image-status");
+            const credit = container.querySelector(".card-photo-credit");
+
+            status.textContent = "写真を確認中…";
+            getSpotPhotoCandidates(query, location).then(candidates => {
+              if (!container.isConnected) return;
+              applySpotPhotos(image, query, location, candidates, {
+                status, credit, wrapper: container, isCurrent: () => container.isConnected
+              });
+            }).catch(error => {
+              if (!container.isConnected) return;
+              console.error(`旅先の写真を読み込めませんでした: ${query}`, error);
+              applySpotPhotos(image, query, location, [], {
+                status, credit, wrapper: container, isCurrent: () => container.isConnected
+              });
+            });
+          });
+        }, { rootMargin: "250px" });
+        containers.forEach(container => observer.observe(container));
+      }
+
+      document.getElementById("dialogClose").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog) dialog.close();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tabi note. | サイト紹介</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Noto Sans JP", sans-serif;
+    background: #f5f1e8;
+    color: #263d32;
+    line-height: 1.8;
+}
+
+/* ヘッダー */
+header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 25px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 13px;
+}
+
+header nav a:hover {
+    opacity: 0.7;
+}
+
+/* 最初の画面 */
+.hero {
+    min-height: 680px;
+    background:
+        linear-gradient(rgba(15, 45, 35, 0.75), rgba(15, 45, 35, 0.65)),
+        url("https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=85");
+    background-size: cover;
+    background-position: center;
+    color: white;
+    display: flex;
+    align-items: center;
+    padding: 120px 10%;
+}
+
+.hero-content {
+    max-width: 750px;
+}
+
+.hero-label {
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+    color: #d9dfc8;
+}
+
+.hero h1 {
+    font-size: clamp(45px, 8vw, 85px);
+    line-height: 1.2;
+    margin-bottom: 25px;
+}
+
+.hero h2 {
+    font-size: 25px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 15px;
+    color: #e5e9e2;
+}
+
+.hero-button {
+    display: inline-block;
+    margin-top: 35px;
+    padding: 13px 30px;
+    border: 1px solid white;
+    color: white;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.hero-button:hover {
+    background: white;
+    color: #173d32;
+}
+
+/* 共通セクション */
+section {
+    padding: 100px 10%;
+}
+
+.section-label {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #8a9b7c;
+    margin-bottom: 10px;
+}
+
+.section-title {
+    font-size: 32px;
+    margin-bottom: 35px;
+    color: #244333;
+}
+
+/* サイト紹介 */
+.about {
+    text-align: center;
+    max-width: 900px;
+    margin: auto;
+}
+
+.about p {
+    font-size: 16px;
+    line-height: 2.3;
+    color: #526357;
+}
+
+/* 機能紹介 */
+.functions {
+    background: #e9e8dc;
+}
+
+.function-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.function-card {
+    background: #f9f7f0;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.function-card:hover {
+    transform: translateY(-5px);
+}
+
+.function-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+}
+
+.function-card div {
+    padding: 25px;
+}
+
+.function-card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.function-card p {
+    font-size: 14px;
+    color: #68766b;
+}
+
+/* 使い方 */
+.steps {
+    display: grid;
+    gap: 25px;
+}
+
+.step {
+    display: flex;
+    gap: 25px;
+    align-items: flex-start;
+    border-bottom: 1px solid #d5d8cb;
+    padding-bottom: 25px;
+}
+
+.step-number {
+    font-size: 30px;
+    color: #91a184;
+    font-weight: bold;
+}
+
+.step h3 {
+    margin-bottom: 8px;
+}
+
+.step p {
+    color: #657267;
+    font-size: 14px;
+}
+
+/* 制作について */
+.development {
+    background: #173d32;
+    color: white;
+}
+
+.development .section-title {
+    color: white;
+}
+
+.development p {
+    color: #d5e0d6;
+    max-width: 750px;
+}
+
+.development-box {
+    margin-top: 35px;
+    padding: 30px;
+    border: 1px solid #688276;
+}
+
+.development-box h3 {
+    margin-bottom: 10px;
+}
+
+/* AI制作過程 */
+.ai-section {
+    background: #f5f1e8;
+}
+
+.ai-intro {
+    color: #657267;
+    margin-bottom: 35px;
+    max-width: 750px;
+}
+
+.ai-list {
+    display: grid;
+    gap: 20px;
+}
+
+.ai-card {
+    background: #ffffff;
+    padding: 25px;
+    border-left: 4px solid #82977b;
+}
+
+.ai-card h3 {
+    margin-bottom: 12px;
+    color: #244333;
+}
+
+.ai-card p {
+    color: #657267;
+    font-size: 14px;
+    line-height: 2;
+}
+
+.ai-label {
+    display: inline-block;
+    font-size: 12px;
+    color: #82977b;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+/* YouTube動画 */
+.video-section {
+    background: #e9e8dc;
+    text-align: center;
+}
+
+.video-description {
+    color: #657267;
+    margin-bottom: 30px;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+}
+
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #244333;
+    text-decoration: underline;
+}
+
+/* フッター */
+footer {
+    background: #102c24;
+    color: white;
+    text-align: center;
+    padding: 35px;
+}
+
+footer p {
+    font-size: 12px;
+    color: #b9c8bc;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 700px) {
+    header {
+        padding: 20px 6%;
+    }
+
+    header nav {
+        display: none;
+    }
+
+    .hero {
+        min-height: 600px;
+        padding: 100px 7%;
+    }
+
+    section {
+        padding: 75px 7%;
+    }
+
+    .function-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-title {
+        font-size: 27px;
+    }
+
+    .step {
+        gap: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ヘッダー -->
+<header>
+    <div class="logo">tabi note.</div>
+
+    <nav>
+        <a href="#about">サイトについて</a>
+        <a href="#functions">主な機能</a>
+        <a href="#development">制作について</a>
+        <a href="#ai">AI活用</a>
+        <a href="#video">紹介動画</a>
+    </nav>
+</header>
+
+<!-- 最初の画面 -->
+<div class="hero">
+    <div class="hero-content">
+
+        <div class="hero-label">WEBサイト紹介</div>
+
+        <h1>tabi note.</h1>
+
+        <h2>日本の旅を、もっと自由に。</h2>
+
+        <p>
+            旅行先探しから、観光スポットやグルメの発見まで。<br>
+            自分だけの旅行プランを作ることができるサイトです。
+        </p>
+
+        <a href="#about" class="hero-button">
+            サイトについて見る ↓
+        </a>
+
+    </div>
+</div>
+
+<!-- サイトについて -->
+<section id="about">
+
+    <div class="about">
+
+        <div class="section-label">ABOUT</div>
+
+        <h2 class="section-title">このサイトについて</h2>
+
+        <p>
+            「tabi note.」は、日本各地の旅行先や観光スポット、
+            ご当地グルメなどを探しながら、自分だけの旅行プランを
+            作ることができるWebサイトです。
+            旅行先を決めるところから、実際に訪れたい場所を考えるまで、
+            旅行の計画を楽しく進められることを目指して制作しました。
+        </p>
+
+    </div>
+
+</section>
+
+<!-- 主な機能 -->
+<section class="functions" id="functions">
+
+    <div class="section-label">FUNCTION</div>
+
+    <h2 class="section-title">主な機能</h2>
+
+    <div class="function-grid">
+
+        <div class="function-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80"
+                alt="日本の街並み">
+
+            <div>
+                <h3>旅行先を探す</h3>
+
+                <p>
+                    日本各地のさまざまな旅行先から、
+                    行ってみたい場所を見つけることができます。
+                </p>
+            </div>
+
+        </div>
+
+        <div class="function-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=900&q=80"
+                alt="観光スポット">
+
+            <div>
+                <h3>観光スポットを探す</h3>
+
+                <p>
+                    旅行先にある観光スポットを調べて、
+                    行きたい場所を見つけることができます。
+                </p>
+            </div>
+
+        </div>
+
+        <div class="function-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=80"
+                alt="料理">
+
+            <div>
+                <h3>ご当地グルメを探す</h3>
+
+                <p>
+                    その土地ならではの食べ物や料理を知り、
+                    旅行中に食べたいものを探せます。
+                </p>
+            </div>
+
+        </div>
+
+        <div class="function-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"
+                alt="旅行風景">
+
+            <div>
+                <h3>旅行プランを作る</h3>
+
+                <p>
+                    行きたい場所を組み合わせて、
+                    日数に合わせた旅行の計画を立てられます。
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- 使い方 -->
+<section id="howto">
+
+    <div class="section-label">HOW TO USE</div>
+
+    <h2 class="section-title">使い方</h2>
+
+    <div class="steps">
+
+        <div class="step">
+
+            <div class="step-number">01</div>
+
+            <div>
+                <h3>行きたい旅行先を選ぶ</h3>
+
+                <p>
+                    まずは気になる地域や旅行先を探します。
+                </p>
+            </div>
+
+        </div>
+
+        <div class="step">
+
+            <div class="step-number">02</div>
+
+            <div>
+                <h3>観光スポットやグルメを調べる</h3>
+
+                <p>
+                    旅行先の観光地や食べたいものを見つけます。
+                </p>
+            </div>
+
+        </div>
+
+        <div class="step">
+
+            <div class="step-number">03</div>
+
+            <div>
+                <h3>旅行プランを作る</h3>
+
+                <p>
+                    行きたい場所を組み合わせて、
+                    自分だけの旅行を計画します。
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- 制作について -->
+<section class="development" id="development">
+
+    <div class="section-label">DEVELOPMENT</div>
+
+    <h2 class="section-title">制作について</h2>
+
+    <p>
+        このサイトは、旅行の計画をもっと簡単に、
+        そして楽しくできるようにすることを目的として制作しました。
+        見やすさや使いやすさを意識しながら、
+        旅行先の情報をまとめて確認できるように工夫しています。
+    </p>
+
+    <div class="development-box">
+
+        <h3>制作で工夫したこと</h3>
+
+        <p>
+            旅行先だけでなく、観光スポットやグルメなども
+            一緒に探せるようにしたことです。
+            また、写真を取り入れることで、旅行先の雰囲気が
+            視覚的にも伝わるようにしました。
+        </p>
+
+    </div>
+
+</section>
+
+<!-- AIを活用した制作過程 -->
+<section class="ai-section" id="ai">
+
+    <div class="section-label">AI SUPPORT</div>
+
+    <h2 class="section-title">AIを活用した制作過程</h2>
+
+    <p class="ai-intro">
+        制作ではAIを活用し、サイトの機能やデザインについて
+        何度も修正や改善を行いました。
+        自分が実現したいイメージをAIに伝え、
+        より使いやすいサイトになるように工夫しました。
+    </p>
+
+    <div class="ai-list">
+
+        <div class="ai-card">
+
+            <span class="ai-label">修正指示 01</span>
+
+            <h3>旅行プランの内容を充実させる</h3>
+
+            <p>
+                複数日程の旅行でも、すべての日に観光スポットや
+                食事の予定が入るように修正を指示しました。
+                また、旅行の詳細画面で紹介する観光スポットの数を
+                増やすようにしました。
+            </p>
+
+        </div>
+
+        <div class="ai-card">
+
+            <span class="ai-label">修正指示 02</span>
+
+            <h3>写真の表示を改善する</h3>
+
+            <p>
+                旅行先や観光スポットの写真が正しく表示されない
+                問題があったため、画像の表示方法を見直すように
+                指示しました。
+            </p>
+
+        </div>
+
+        <div class="ai-card">
+
+            <span class="ai-label">修正指示 03</span>
+
+            <h3>地域に合ったグルメを紹介する</h3>
+
+            <p>
+                どの地域でも同じようなお店が紹介されないように、
+                旅行先ならではの料理や、その土地に合った
+                グルメを優先して紹介するように修正を指示しました。
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- YouTube紹介動画 -->
+<section class="video-section" id="video">
+
+    <div class="section-label">VIDEO</div>
+
+    <h2 class="section-title">紹介動画</h2>
+
+    <p class="video-description">
+        「tabi note.」の使い方や機能を動画で紹介します。
+    </p>
+
+    <div class="video-container">
+
+        <iframe
+            src="https://www.youtube.com/embed/ここに動画ID"
+            title="tabi note. 紹介動画"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+        </iframe>
+
+    </div>
+
+    <a
+        href="https://www.youtube.com/watch?v=ここに動画ID"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="video-link">
+        YouTubeで動画を見る
+    </a>
+
+</section>
+
+<!-- フッター -->
+<footer>
+
+    <div class="logo">tabi note.</div>
+
+    <p>日本の旅を、もっと自由に。</p>
+
+    <p style="margin-top:15px;">
+        © 2026 tabi note.
+    </p>
+
+</footer>
+
+</body>
+</html>
